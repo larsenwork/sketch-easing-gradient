@@ -12,12 +12,13 @@ const options = {
   alwaysOnTop: true,
 }
 
-const selectedLayer = helpers.getSelectedLayerMaybe(
-  dom.getSelectedDocument().selectedLayers
-)
-const gradientFill = helpers.getGradientFillMaybe(selectedLayer)
-
 export function onEaseGradient() {
+  const document = dom.getSelectedDocument()
+  const selectedLayer = document
+    ? helpers.getSelectedLayerMaybe(document.selectedLayers)
+    : null
+  const gradientFill = helpers.getGradientFillMaybe(selectedLayer)
+
   if (!selectedLayer) {
     UI.message('🌈 ⚠️ Please select a layer')
   } else if (!gradientFill) {
