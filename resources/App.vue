@@ -133,16 +133,20 @@ export default {
 .c-gradientEditor {
   width: 100vw;
   height: 100vh;
-  padding: var(--spacer-small);
+  /* Whole-pixel spacing, so the three menus are exactly 112 pt wide and
+     their arrows land on whole pixels */
+  padding: 16px;
 }
 
 .c-gradientEditor-rowOne {
   grid-template-columns: repeat(3, 1fr);
-  margin-bottom: var(--spacer-small);
+  grid-gap: 16px;
+  margin-bottom: 16px;
 }
 
 .c-gradientEditor-rowTwo {
   grid-template-columns: repeat(2, 1fr);
+  grid-gap: 16px;
 }
 
 .c-gradientEditor-ease {
