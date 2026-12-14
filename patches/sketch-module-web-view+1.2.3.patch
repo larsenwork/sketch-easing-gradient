@@ -1,0 +1,20 @@
+diff --git a/node_modules/sketch-module-web-view/lib/set-delegates.js b/node_modules/sketch-module-web-view/lib/set-delegates.js
+index 705ef7f..85ec680 100644
+--- a/node_modules/sketch-module-web-view/lib/set-delegates.js
++++ b/node_modules/sketch-module-web-view/lib/set-delegates.js
+@@ -45,13 +45,13 @@ module.exports = function(browserWindow, panel, webview) {
+ 
+       // Tells the delegate that the window has been resized.
+       'windowShouldClose:': function() {
+-        var shouldClose = true
++        var shouldClose = 1
+         this.utils.emit('close', {
+           get defaultPrevented() {
+             return !shouldClose
+           },
+           preventDefault: function() {
+-            shouldClose = false
++            shouldClose = 0
+           },
+         })
+         return shouldClose
