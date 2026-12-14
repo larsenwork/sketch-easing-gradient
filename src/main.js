@@ -41,11 +41,9 @@ export function onEaseGradient() {
 
     // Send gradient parameters to the webview once it's loaded
     webContents.once('did-finish-load', () => {
+      const params = helpers.getLayerParams(selectedLayer, gradientFill)
       webContents.executeJavaScript(
-        `setGradientParams('${helpers.getLayerParams(
-          selectedLayer,
-          gradientFill
-        )}')`
+        `setGradientParams(${JSON.stringify(params)})`
       )
     })
 
