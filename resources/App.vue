@@ -5,7 +5,14 @@
   >
     <title-bar/>
     <div
+      v-if="emptyMessage"
+      class="c-gradientEditor-empty"
+    >
+      {{ emptyMessage }}
+    </div>
+    <div
       class="c-gradientEditor-rowOne u-grid"
+      :class="{ 'is-inactive': emptyMessage }"
     >
       <select-timing/>
       <select-timing-advanced/>
@@ -13,6 +20,7 @@
     </div>
     <div
       class="c-gradientEditor-rowTwo u-grid"
+      :class="{ 'is-inactive': emptyMessage }"
     >
       <div
         class="c-gradientEditor-ease u-position-relative"
@@ -51,6 +59,7 @@
 <script>
 import { CodeIcon } from 'vue-feather-icons'
 import pluginCall from 'sketch-module-web-view/client'
+import { whileMuted } from './store'
 
 import selectTiming from './components/select-timing.vue'
 import selectTimingAdvanced from './components/select-timing-advanced.vue'
@@ -85,7 +94,29 @@ export default {
     titleBar,
   },
   created() {
-    window.setGradientParams = paramsAsString => {
+    // The plugin shows the selected gradient layer with setGradientParams,
+    // or says why there's none with showEmpty
+    window.showEmpty = reason => {
+      this.$store.state.targetId = null
+      this.$store.state.empty = reason
+    }
+    window.setGradientParams = (paramsAsString, layerId) => {
+      this.$store.state.targetId = layerId
+      this.$store.state.empty = null
+      whileMuted(() => this.loadParams(paramsAsString))
+    }
+  },
+  computed: {
+    emptyMessage() {
+      return {
+        none: 'Select a layer with a gradient fill',
+        multiple: 'Select a single layer',
+        noGradient: 'This layer has no gradient fill',
+      }[this.$store.state.empty]
+    },
+  },
+  methods: {
+    loadParams(paramsAsString) {
       const [
         startColor,
         timingFunction,
@@ -127,7 +158,7 @@ export default {
         this.$store.state.timingFunction = timingFunction
         this.$store.commit('updateXYXY')
       }
-    }
+    },
   },
 }
 </script>
@@ -139,6 +170,27 @@ export default {
   /* Whole-pixel spacing, so the three menus are exactly 112 pt wide and
      their arrows land on whole pixels */
   padding: 0 16px 16px;
+  position: relative;
+}
+
+/* With no gradient layer to edit: dim the controls and say why */
+.is-inactive {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.c-gradientEditor-empty {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-label);
+  font: 600 13px -apple-system;
 }
 
 .c-gradientEditor-rowOne {

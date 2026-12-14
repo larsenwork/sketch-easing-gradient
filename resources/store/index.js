@@ -10,6 +10,23 @@ Vue.use(Vuex)
 
 const rounded = (number, precission = 2) => +number.toFixed(precission)
 
+// Loading a layer into the editor sets the same state an edit does: muted,
+// so that only your own edits are written back to the layer
+let muted = false
+export function whileMuted(fn) {
+  muted = true
+  try {
+    fn()
+  } finally {
+    muted = false
+  }
+}
+
+// Send an edit to the plugin, tagged with the layer it was made for
+function send(state, action, value) {
+  if (!muted && state.targetId) pluginCall(action, value, state.targetId)
+}
+
 function isCSSShorthand(state) {
   if (
     state.timingFunction == 'ease' ||
@@ -104,7 +121,7 @@ ${fallbackBlock}`
     position: obj.position,
     color: chroma(obj.color).hex('rgba'),
   }))
-  pluginCall('updateGradient', JSON.stringify(sketchArray))
+  send(state, 'updateGradient', JSON.stringify(sketchArray))
 }
 
 function updateLayerName(state) {
@@ -113,7 +130,8 @@ function updateLayerName(state) {
     (state.timingFunction.includes('ease-') && state.timingFunctionAdvanced)
   ) {
     const bezierFunc = `cubic-bezier(${xyxyString(state)})`
-    pluginCall(
+    send(
+      state,
       'updateName',
       `${bezierFunc};${state.colorSpace};${state.colorStops}`
     )
@@ -121,12 +139,14 @@ function updateLayerName(state) {
     state.timingFunction.includes('ease') ||
     state.timingFunction.includes('linear')
   ) {
-    pluginCall(
+    send(
+      state,
       'updateName',
       `${state.timingFunction};${state.colorSpace};${state.colorStops}`
     )
   } else if (state.timingFunction.includes('steps')) {
-    pluginCall(
+    send(
+      state,
       'updateName',
       `${state.timingFunction}(${state.gradient.steps.number}, ${
         state.gradient.steps.skip
@@ -145,6 +165,10 @@ function updateTimingFunction(state) {
 
 export default new Vuex.Store({
   state: {
+    // The layer being edited, or why there's none ('none', 'multiple',
+    // 'noGradient')
+    targetId: null,
+    empty: 'none',
     startColor: '',
     stopColor: '',
     timingFunction: '',

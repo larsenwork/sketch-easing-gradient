@@ -1,5 +1,3 @@
-const UI = require('sketch/ui') // eslint-disable-line import/no-unresolved
-
 import {
   colorSpaceFor,
   getInterpolation,
@@ -27,10 +25,6 @@ export function getLayerParams(layer, gradientFill) {
     ;[timing, colorSpace, colorStops] = gradientParams
   } else if (gradientParams.length === 2) {
     ;[timing, colorSpace] = gradientParams
-  } else if (layer.name.includes('🌈')) {
-    UI.message("🌈 ⚠️ Couldn't parse the layer name. Setting defaults.")
-  } else {
-    UI.message('No 🌈 in layer name. Setting defaults.')
   }
 
   // Sketch's own color mixing setting wins when the two disagree: it's what
@@ -41,13 +35,7 @@ export function getLayerParams(layer, gradientFill) {
     interpolation !== undefined &&
     interpolation !== interpolationFor(colorSpace)
   ) {
-    const previous = colorSpace
     colorSpace = colorSpaceFor(interpolation) || 'rgb'
-    if (gradientParams.length >= 2) {
-      UI.message(
-        `🌈 Using ${colorSpace}, to match the gradient's setting in Sketch (was ${previous})`
-      )
-    }
   }
 
   const paramsAsString = JSON.stringify([
@@ -65,11 +53,4 @@ export function getGradientFillMaybe(layer) {
   return layer?.style?.fills.find(
     fill => fill.fill === 'Gradient' && fill.enabled
   )
-}
-
-export function getSelectedLayerMaybe(selection) {
-  if (selection?.length === 1 && selection?.layers?.length > 0) {
-    return selection.layers[0]
-  }
-  return null
 }

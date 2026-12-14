@@ -1,7 +1,7 @@
 import BrowserWindow from 'sketch-module-web-view'
 import * as helpers from './lib/helpers'
 import { setInterpolation } from './lib/color-interpolation'
-import closeOnBlur from './lib/close-on-blur'
+import { findLayer, followSelection } from './lib/follow-selection'
 
 const UI = require('sketch/ui') // eslint-disable-line import/no-unresolved
 const dom = require('sketch/dom') // eslint-disable-line import/no-unresolved
@@ -12,6 +12,10 @@ const options = {
   width: 400,
   height: 300,
   alwaysOnTop: true,
+  // The editor stays open while you work on the canvas, so its first click
+  // shouldn't only focus it. The library replays that click as a plain click:
+  // buttons work, but a drag or a menu still needs a second click.
+  acceptsFirstMouse: true,
 }
 
 /* globals NSApp, NSEdgeInsetsMake, NSFullSizeContentViewWindowMask,
@@ -58,76 +62,81 @@ function removeTitleBarInset(browserWindow) {
 }
 
 export function onEaseGradient() {
-  const document = dom.getSelectedDocument()
-  const selectedLayer = document
-    ? helpers.getSelectedLayerMaybe(document.selectedLayers)
-    : null
-  const gradientFill = helpers.getGradientFillMaybe(selectedLayer)
+  const existing = BrowserWindow.fromId(options.identifier)
+  if (existing) {
+    // Already open: bring it to the front. Creating it again would reuse the
+    // same window and add a second set of handlers.
+    existing.show()
+    return
+  }
+  if (!dom.getSelectedDocument()) {
+    UI.message('🌈 ⚠️ Open a document first')
+    return
+  }
 
-  if (!selectedLayer) {
-    UI.message('🌈 ⚠️ Please select a layer')
-  } else if (!gradientFill) {
-    UI.message(
-      '🌈 ⚠️ Please check: layer has at least one enabled gradient fill'
-    )
-  } else if (BrowserWindow.fromId(options.identifier)) {
-    // The editor is already open. Creating it again would reuse the same
-    // window and add a second set of handlers, so one edit could change two
-    // layers: bring the open one to the front instead.
-    BrowserWindow.fromId(options.identifier).show()
-  } else {
-    const browserWindow = new BrowserWindow(options)
-    const { webContents } = browserWindow
-    useOwnTitleBar(browserWindow)
+  const browserWindow = new BrowserWindow(options)
+  const { webContents } = browserWindow
+  useOwnTitleBar(browserWindow)
 
-    // Show the window when the page has loaded
-    browserWindow.once('ready-to-show', () => {
-      browserWindow.show()
-    })
+  // Show the window when the page has loaded
+  browserWindow.once('ready-to-show', () => {
+    browserWindow.show()
+  })
 
-    closeOnBlur(browserWindow)
-
-    // Send gradient parameters to the webview once it's loaded
-    webContents.once('did-finish-load', () => {
-      removeTitleBarInset(browserWindow)
-      const params = helpers.getLayerParams(selectedLayer, gradientFill)
+  // Once the page has loaded, show the selected gradient layer and follow
+  // the selection from then on
+  let edited = () => {}
+  webContents.once('did-finish-load', () => {
+    removeTitleBarInset(browserWindow)
+    edited = followSelection(browserWindow, target => {
       webContents.executeJavaScript(
-        `setGradientParams(${JSON.stringify(params)})`
+        target.id
+          ? `setGradientParams(${JSON.stringify(
+              target.params
+            )}, ${JSON.stringify(target.id)})`
+          : `showEmpty(${JSON.stringify(target.reason)})`
       )
     })
+  })
 
-    // Handler to update name of gradient layer
-    webContents.on('updateName', params => {
-      const nameWithOutParams = selectedLayer.name.split('🌈')[0].trim()
-      selectedLayer.name = `${nameWithOutParams} 🌈${params}`
-      // Keep Sketch's color mixing setting in step with the color space
-      setInterpolation(gradientFill, params.split(';')[1])
-    })
+  // Edits from the page carry the id of the layer they were made for, so a
+  // late edit can't land on a layer selected since
+  webContents.on('updateName', (params, layerId) => {
+    const found = findLayer(layerId)
+    if (!found) return
+    const { layer, gradientFill } = found
+    const nameWithOutParams = layer.name.split('🌈')[0].trim()
+    layer.name = `${nameWithOutParams} 🌈${params}`
+    // Keep Sketch's color mixing setting in step with the color space
+    setInterpolation(gradientFill, params.split(';')[1])
+    edited(layerId)
+  })
 
-    // Handler to update gradient of gradient layer
-    webContents.on('updateGradient', stopsAsJSON => {
-      gradientFill.gradient.stops = JSON.parse(stopsAsJSON)
-    })
+  webContents.on('updateGradient', (stopsAsJSON, layerId) => {
+    const found = findLayer(layerId)
+    if (!found) return
+    found.gradientFill.gradient.stops = JSON.parse(stopsAsJSON)
+    edited(layerId)
+  })
 
-    // The page's title bar: dragging it moves the window, and its button
-    // closes it
-    webContents.on('dragWindow', () => {
-      const event = NSApp.currentEvent()
-      if (event) {
-        browserWindow._panel.performWindowDragWithEvent(event) // eslint-disable-line no-underscore-dangle
-      }
-    })
-    webContents.on('closeWindow', () => {
-      browserWindow.close()
-    })
+  // The page's title bar: dragging it moves the window, and its button
+  // closes it
+  webContents.on('dragWindow', () => {
+    const event = NSApp.currentEvent()
+    if (event) {
+      browserWindow._panel.performWindowDragWithEvent(event) // eslint-disable-line no-underscore-dangle
+    }
+  })
+  webContents.on('closeWindow', () => {
+    browserWindow.close()
+  })
 
-    // Handler to show message
-    webContents.on('showMessage', msg => {
-      UI.message(`🌈 ${msg}`)
-    })
-    // Load the html template
-    browserWindow.loadURL(require('../resources/index.html')) // eslint-disable-line global-require
-  }
+  // Handler to show message
+  webContents.on('showMessage', msg => {
+    UI.message(`🌈 ${msg}`)
+  })
+  // Load the html template
+  browserWindow.loadURL(require('../resources/index.html')) // eslint-disable-line global-require
 }
 
 export function onDemo() {

@@ -14,7 +14,7 @@
       "shortcut": "command alt g",
       "identifier": "easing-gradient",
       "description":
-        "Create, edit and generate CSS. Make sure to select a layer with a gradient fill first.",
+        "Create, edit and generate CSS. Opens with or without a selection, and edits the gradient layer you select.",
       "icon": "icons/runner.png",
       "name": "Edit Easing Gradient",
       "handler": "onEaseGradient"
