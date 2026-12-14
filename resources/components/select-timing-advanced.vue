@@ -8,7 +8,6 @@
     <div
       class="u-position-relative"
     >
-      <select-chevrons />
       <select
         class="u-input"
         :disabled="!isEasy"
@@ -28,13 +27,9 @@
 </template>
 
 <script>
-import selectChevrons from './select-chevrons.vue'
 import { easeMapAdvancedTypes } from './helpers/ease-map'
 
 export default {
-  components: {
-    selectChevrons,
-  },
   data: function() {
     return {
       easeMapAdvancedTypes,

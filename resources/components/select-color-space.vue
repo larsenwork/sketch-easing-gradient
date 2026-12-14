@@ -8,7 +8,6 @@
     <div
       class="u-position-relative"
     >
-      <select-chevrons />
       <select
         class="u-input"
         v-model="$store.state.colorSpace"
@@ -26,13 +25,9 @@
 </template>
 
 <script>
-import selectChevrons from './select-chevrons.vue'
 import { colorSpaces } from './helpers/color-spaces'
 
 export default {
-  components: {
-    selectChevrons,
-  },
   data() {
     return { colorSpaces }
   },

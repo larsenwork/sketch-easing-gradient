@@ -104,66 +104,70 @@
   text-transform: capitalize;
 }
 
-/* Inputs */
+/* Inputs: styled like the controls in Sketch's inspector */
 .u-input {
   -webkit-appearance: none;
+  appearance: none;
   display: flex;
-  background: var(--color-themed-bg);
-  color: var(--color-themed-fg);
-  font-size: inherit;
-  padding: var(--spacer-xsmall);
-  border-radius: var(--spacer-xsmall);
-  border-width: 0;
-  border-color: var(--color-themed-bg);
-  transition: var(--transition);
-  box-shadow: var(--shadow);
-  overflow: hidden;
+  align-items: center;
   width: 100%;
-
-  &:hover {
-    box-shadow: var(--shadow--hover);
-  }
-
-  &:focus {
-    outline: none;
-  }
-
-  &:active {
-    box-shadow: var(--shadow--inset);
-    transition: 0.1s var(--transitionFunction);
-    transform: translateY(1px);
-  }
-
-  &:disabled {
-    opacity: var(--opacity-mid);
-  }
+  height: 24px;
+  margin: 0;
+  padding: 0 20px 0 8px;
+  border: none;
+  border-radius: 7px;
+  background-color: var(--color-field);
+  color: var(--color-label);
+  font: 11px/24px -apple-system;
+  outline: none;
 }
 
+select.u-input {
+  /* Sketch's up/down arrows: two filled triangles, 4 x 8 pt */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='8' viewBox='0 0 4 8' fill='%23757575'%3E%3Cpath d='M0 2.5 2 0l2 2.5zM0 5.5h4L2 8z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 4px 8px;
+  background-position: right 8px center;
+}
+
+select.u-input:disabled {
+  color: var(--color-label-disabled);
+}
+
+/* :focus, not :focus-visible, which the legacy WebView may not support */
+.u-input:focus {
+  box-shadow: 0 0 0 2px var(--color-focus);
+}
+
+/* Icon buttons, like the ones beside Sketch's inspector headings */
 .u-input--inline {
-  width: auto;
+  justify-content: center;
+  width: 24px;
+  padding: 0;
+  background-color: transparent;
+  color: var(--color-icon);
+  text-decoration: none;
+  cursor: default;
+}
+
+.u-input--inline:hover {
+  background-color: var(--color-field);
+}
+
+.u-input--inline:active {
+  background-color: var(--color-field-pressed);
 }
 
 .u-input-label {
   display: block;
-  margin-bottom: var(--lineHeight-margin-xsmall);
-  font-weight: 700;
-  opacity: 0.7;
+  margin-bottom: 6px;
+  color: var(--color-heading);
+  font: 600 11px -apple-system;
 }
 
 /* Icons */
 .u-icon {
   width: 16px;
   height: 16px;
-}
-
-.u-icon--chevronUp {
-  position: absolute;
-  right: 0;
-  top: 0;
-}
-
-.u-icon--chevronDown {
-  position: absolute;
-  right: 0;
-  bottom: 0;
+  stroke-width: 1.5;
 }

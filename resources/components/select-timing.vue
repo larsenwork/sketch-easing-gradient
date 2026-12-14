@@ -8,7 +8,6 @@
     <div
       class="u-position-relative"
     >
-      <select-chevrons />
       <select
         class="u-input"
         v-model="$store.state.timingFunction"
@@ -27,12 +26,7 @@
 </template>
 
 <script>
-import selectChevrons from './select-chevrons.vue'
-
 export default {
-  components: {
-    selectChevrons,
-  },
   computed: {
     isEasy() {
       return this.$store.state.timingFunction.includes('ease-')

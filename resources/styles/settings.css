@@ -86,6 +86,17 @@
   --color-themed-fg-72: var(--color-dark-50);
 }
 
+@media (prefers-color-scheme: dark) {
+  .theme-secondary {
+    --color-themed-bg: var(--color-dark);
+    --color-themed-bg-dimmed: var(--color-dark-dimmed);
+    --color-themed-bg-dimmed-more: var(--color-dark-dimmed-more);
+    --color-themed-bg-dimmed-transparent: var(--color-dark-dimmed-transparent);
+    --color-themed-fg: var(--color-bright);
+    --color-themed-fg-72: var(--color-bright-50);
+  }
+}
+
 html {
   font-size: var(--fontSize-html);
 }
