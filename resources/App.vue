@@ -60,6 +60,10 @@ import socialStuff from './components/social-stuff.vue'
 import stepEdit from './components/step-edit.vue'
 import stopEdit from './components/stop-edit.vue'
 import misc from './components/mixins/misc'
+import {
+  colorSpaces,
+  defaultColorSpace,
+} from './components/helpers/color-spaces'
 
 const getParensInsides = str => str.match(/\(([^)]+)\)/)[1].split(',')
 
@@ -88,7 +92,15 @@ export default {
       ] = JSON.parse(paramsAsString)
       this.$store.state.startColor = startColor
       this.$store.state.stopColor = stopColor
-      this.$store.state.colorSpace = colorSpace
+      if (colorSpaces.includes(colorSpace)) {
+        this.$store.state.colorSpace = colorSpace
+      } else {
+        this.$store.state.colorSpace = defaultColorSpace
+        pluginCall(
+          'showMessage',
+          `⚠️ Unknown color space "${colorSpace}". Using ${defaultColorSpace}.`
+        )
+      }
       this.$store.state.colorStops = colorStops
 
       if (timingFunction.includes('cubic-bezier')) {

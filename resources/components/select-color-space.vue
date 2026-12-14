@@ -14,11 +14,12 @@
         v-model="$store.state.colorSpace"
         @change="$store.commit('updateLayerName')"
       >
-        <option>rgb</option>
-        <option>hsl</option>
-        <option>lab</option>
-        <option>lch</option>
-        <option>lrgb</option>
+        <option
+          v-for="space in colorSpaces"
+          :key="space"
+        >
+          {{ space }}
+        </option>
       </select>
     </div>
   </div>
@@ -26,10 +27,14 @@
 
 <script>
 import selectChevrons from './select-chevrons.vue'
+import { colorSpaces } from './helpers/color-spaces'
 
 export default {
   components: {
     selectChevrons,
+  },
+  data() {
+    return { colorSpaces }
   },
 }
 </script>

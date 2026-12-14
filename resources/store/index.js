@@ -4,6 +4,7 @@ import pluginCall from 'sketch-module-web-view/client'
 import easingCoordinates from 'easing-coordinates'
 import chroma from 'chroma-js'
 import { easeMap, easeMapAdvanced } from '../components/helpers/ease-map'
+import { colorSpacesWithoutPostcss } from '../components/helpers/color-spaces'
 
 Vue.use(Vuex)
 
@@ -73,22 +74,32 @@ function updateColorStops(state) {
     ${timingString},
     ${chroma(state.stopColor).css('hsl')}
   );`
-  state.css = `/*
-* Future CSS (use it today with postCSS-easing-gradients - note your settings colorMode: '${
-    state.colorSpace
-  }' and colorStops: ${state.colorStops})
-*/
-.future {
-  ${futureCSS}
-}
-
-/*
+  const fallbackBlock = `/*
 * Fallback CSS
 */
 .forNow {
   ${fallbackCSS}
 }
 `
+  if (colorSpacesWithoutPostcss.includes(state.colorSpace)) {
+    state.css = `/*
+* postCSS-easing-gradients doesn't support the ${
+      state.colorSpace
+    } color space, so use these color stops (mixed in ${state.colorSpace})
+*/
+${fallbackBlock}`
+  } else {
+    state.css = `/*
+* Future CSS (use it today with postCSS-easing-gradients - note your settings colorMode: '${
+      state.colorSpace
+    }' and colorStops: ${state.colorStops})
+*/
+.future {
+  ${futureCSS}
+}
+
+${fallbackBlock}`
+  }
   const sketchArray = colorCoordinates.map(obj => ({
     position: obj.position,
     color: chroma(obj.color).hex('rgba'),
