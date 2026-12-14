@@ -21,7 +21,7 @@
     <a
       href=""
       class="u-input u-input--inline"
-      @click.prevent="openUrl('https://github.com/larsenwork/sketch-easing-gradient')"
+      @click.prevent="openUrl('https://github.com/artlambi/sketch-easing-gradient')"
     >
       <github-icon
         class="u-icon"

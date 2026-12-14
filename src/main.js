@@ -74,12 +74,12 @@ export function onEaseGradient() {
 
 export function onDemo() {
   helpers.openUrl(
-    'https://github.com/larsenwork/sketch-easing-gradient/blob/master/docs/easing-gradient-demo.sketch?raw=true'
+    'https://github.com/artlambi/sketch-easing-gradient/blob/master/docs/easing-gradient-demo.sketch?raw=true'
   )
 }
 
 export function onGitHub() {
-  helpers.openUrl('https://github.com/larsenwork/sketch-easing-gradient/issues')
+  helpers.openUrl('https://github.com/artlambi/sketch-easing-gradient/issues')
 }
 
 export function onLarsenwork() {
