@@ -167,9 +167,10 @@ export default {
 .c-gradientEditor {
   width: 100vw;
   height: 100vh;
-  /* Whole-pixel spacing, so the three menus are exactly 112 pt wide and
-     their arrows land on whole pixels */
-  padding: 0 16px 16px;
+  /* Sketch's panels inset their content 15 pt. With the window 398 pt wide
+     the three menus stay exactly 112 pt, so their arrows land on whole
+     pixels. */
+  padding: 0 15px 15px;
   position: relative;
 }
 
@@ -181,7 +182,7 @@ export default {
 
 .c-gradientEditor-empty {
   position: absolute;
-  top: 40px;
+  top: 46px;
   right: 0;
   bottom: 0;
   left: 0;

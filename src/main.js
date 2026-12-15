@@ -9,8 +9,10 @@ const dom = require('sketch/dom') // eslint-disable-line import/no-unresolved
 const options = {
   identifier: 'easing-gradient',
   title: 'Easing Gradient',
-  width: 400,
-  height: 300,
+  // Sketch's panel spacing: 15 pt on every side, with the three menus still
+  // exactly 112 pt wide
+  width: 398,
+  height: 297,
   alwaysOnTop: true,
   // The editor stays open while you work on the canvas, so its first click
   // shouldn't only focus it. The library replays that click as a plain click:

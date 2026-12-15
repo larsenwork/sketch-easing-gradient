@@ -176,8 +176,10 @@ select.u-input:disabled {
 .u-input-label {
   display: block;
   margin-bottom: 6px;
-  color: var(--color-heading);
-  font: 600 11px -apple-system;
+  /* As the row labels in Sketch's own panels, such as Border Settings:
+     11 pt regular, in the label color rather than gray */
+  color: var(--color-label);
+  font: 400 11px -apple-system;
 }
 
 /* Icons */
