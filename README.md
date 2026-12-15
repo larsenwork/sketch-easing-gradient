@@ -26,7 +26,7 @@ Requires Sketch 100 or later. Tested in Sketch 100.4, 2025.3.4 and 2026.4.2.
 ## Use it
 
 1. Give a layer a gradient fill, with the colors it starts and ends on.
-2. Choose **Plugins › 🌈 Easing Gradient › Edit Easing Gradient**, or press
+2. Choose **Plugins › Easing Gradient › Edit Easing Gradient**, or press
    ⌘⌥G. The panel opens, with or without a selection.
 3. Pick how the colors mix, and the layer updates as you go.
 

@@ -235,7 +235,7 @@ export function onEaseGradient() {
     return
   }
   if (!dom.getSelectedDocument()) {
-    UI.message('🌈 ⚠️ Open a document first')
+    UI.message('⚠️ Open a document first')
     return
   }
 
@@ -322,7 +322,7 @@ export function onEaseGradient() {
   // The copy menu: the gradient as code for the platform you pick
   webContents.on('showCopyMenu', menu => {
     const picked = showCopyMenu(browserWindow, menu)
-    if (picked) UI.message(`🌈 ${picked.copied || picked.title} copied`)
+    if (picked) UI.message(`${picked.copied || picked.title} copied`)
   })
 
   // The page's title bar: dragging it moves the window, and its button
@@ -355,7 +355,7 @@ export function onEaseGradient() {
 
   // Handler to show message
   webContents.on('showMessage', msg => {
-    UI.message(`🌈 ${msg}`)
+    UI.message(msg)
   })
   // Load the html template
   browserWindow.loadURL(require('../resources/index.html')) // eslint-disable-line global-require
