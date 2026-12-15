@@ -155,13 +155,16 @@ export default {
 
 <style>
 /* The tile: the fields' corners, a very light fill, and a faint edge like
-   the one around Sketch's color square */
+   the one around Sketch's color square, with a big soft glow inside it in
+   dark mode */
 .c-easingEdit-grid {
   z-index: -1;
   overflow: visible;
   border-radius: 7px;
   background: var(--color-curve-fill);
-  box-shadow: inset 0 0 0 1px var(--color-curve-border);
+  box-shadow:
+    inset 0 0 0 1px var(--color-curve-border),
+    inset 0 0 48px var(--color-curve-glow);
 }
 
 .c-easingEdit-points {

@@ -12,8 +12,10 @@
     id="app"
   >
   </div>
+  <!-- Stamped with the build's time, so Sketch's web view loads each new
+       build's code instead of a copy it cached -->
   <script
-    src="../main.js"
+    src="../main.js?build=${Date.now()}"
   >
   </script>
 </body>

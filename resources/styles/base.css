@@ -33,6 +33,9 @@
      picked because it matches the edge measured around Sketch's color
      picker's square (its catalog has no color named for the picker) */
   --color-curve-border: rgba(0, 0, 0, 0.1);
+  /* A big soft glow inside the tile, in dark mode only: a dark shade on a
+     light tile reads as a hollow, not a glow */
+  --color-curve-glow: transparent;
   --knobSize: var(--spacer-small);
   --trackStroke: var(--stroke-large);
 }
@@ -77,6 +80,7 @@ input[type='range'] {
     --color-curve-handle-line: rgba(255, 255, 255, 0.55);
     /* clr-border-strong's dark value */
     --color-curve-border: rgba(255, 255, 255, 0.1);
+    --color-curve-glow: rgba(255, 255, 255, 0.07);
   }
 }
 
