@@ -3,6 +3,7 @@ import {
   getInterpolation,
   interpolationFor,
 } from './color-interpolation'
+import { splitLayerName } from './layer-name'
 
 const dom = require('sketch/dom') // eslint-disable-line import/no-unresolved
 
@@ -27,11 +28,10 @@ function gradientShape(layer, gradientFill) {
 }
 
 export function getLayerParams(layer, gradientFill) {
-  const gradientParams = layer.name
-    .split('🌈')
-    .pop()
-    .split(';')
-    .map(item => item.trim())
+  const { settings } = splitLayerName(layer.name)
+  const gradientParams = settings
+    ? settings.split(';').map(item => item.trim())
+    : []
   const gradientStops = gradientFill.gradient.stops
   const gradientStopFirst = gradientStops[0]
   const gradientStopLast = gradientStops.pop()

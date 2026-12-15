@@ -5,6 +5,7 @@ import BrowserWindow from 'sketch-module-web-view'
 import * as helpers from './lib/helpers'
 import { setInterpolation } from './lib/color-interpolation'
 import { findLayer, followSelection } from './lib/follow-selection'
+import { layerName } from './lib/layer-name'
 import showEasingMenu from './lib/easing-menu'
 import showCopyMenu from './lib/copy-menu'
 
@@ -213,8 +214,7 @@ export function onEaseGradient() {
     const found = findLayer(layerId)
     if (!found) return
     const { layer, gradientFill } = found
-    const nameWithOutParams = layer.name.split('🌈')[0].trim()
-    layer.name = `${nameWithOutParams} 🌈${params}`
+    layer.name = layerName(layer.name, params)
     // Keep Sketch's color mixing setting in step with the color space
     setInterpolation(gradientFill, params.split(';')[1])
     edited(layerId)
