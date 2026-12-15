@@ -1,8 +1,9 @@
 <template>
-  <!-- The curve's frame, drawn as Sketch draws a path you edit: a tile in
-       the fields' color with a dot grid and faint middle lines, circles on
-       the curve's two ends, and diamonds on the two control handles, joined
-       to their ends by gray lines -->
+  <!-- The curve's frame, drawn as Sketch draws a path you edit: a fine dot
+       grid and faint middle lines on a very light tile inside a faint edge,
+       circles on the curve's two ends, and
+       diamonds on the two control handles, joined to their ends by gray
+       lines -->
   <div
     class="c-easingEdit u-position-cover"
     @touchmove="move"
@@ -16,14 +17,15 @@
       <line class="c-easingEdit-middle" x1="50%" y1="100%" x2="50%" y2="50%" />
       <line class="c-easingEdit-middle" x1="0" y1="50%" x2="50%" y2="50%" />
       <line class="c-easingEdit-middle" x1="100%" y1="50%" x2="50%" y2="50%" />
-      <!-- An eighth apart, inside the edges -->
-      <g class="c-easingEdit-dots">
-        <template v-for="x in 7">
+      <!-- A 32nd apart, inside the edges. Drawn once: they never change, and
+           dragging a handle would otherwise redraw all 961 -->
+      <g v-once class="c-easingEdit-dots">
+        <template v-for="x in 31">
           <circle
-            v-for="y in 7"
+            v-for="y in 31"
             :key="`${x}-${y}`"
-            :cx="`${x * 12.5}%`"
-            :cy="`${y * 12.5}%`"
+            :cx="`${x * 3.125}%`"
+            :cy="`${y * 3.125}%`"
             r="0.75"
           />
         </template>
@@ -138,13 +140,13 @@ export default {
 </script>
 
 <style>
-/* The tile: the fields' color and corners, inside a faint edge like the
-   one around Sketch's color square */
+/* The tile: the fields' corners, a very light fill, and a faint edge like
+   the one around Sketch's color square */
 .c-easingEdit-grid {
   z-index: -1;
   overflow: visible;
   border-radius: 7px;
-  background: var(--color-field);
+  background: var(--color-curve-fill);
   box-shadow: inset 0 0 0 1px var(--color-curve-border);
 }
 
