@@ -33,9 +33,12 @@ function settingsOf(params) {
   return JSON.stringify(JSON.parse(params).slice(0, 5))
 }
 
-export function followSelection(browserWindow, onTarget) {
+// onCheck runs on every check too, so the panel has one poll
+export function followSelection(browserWindow, onCheck, onTarget) {
   let shown = null
   const check = () => {
+    if (browserWindow.isDestroyed()) return
+    onCheck()
     if (browserWindow.isDestroyed()) return
     const target = findTarget()
     if (target.layer) {
