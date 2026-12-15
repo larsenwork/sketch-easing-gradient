@@ -168,6 +168,10 @@ export default {
 .c-sliderField {
   display: flex;
   align-items: flex-start;
+  /* The row is 27 pt for the value's line, but the bar and field are
+     25 pt: the line overlaps the gaps, so the bar sits 8 pt from the next
+     row, and in the same place as a 25 pt field such as the easing */
+  margin: -1px 0;
 }
 
 /* 8 pt between the bar and its field, as in Corner Settings */

@@ -1,8 +1,8 @@
 <template>
-  <!-- The easing as CSS writes it, on every tab: its name, and the numbers
-       it stands for. As in Sketch's RGBA fields, the name is a label and
-       a click selects the numbers, ready to change. Type four numbers (or
-       the count on Steps), or paste a whole easing such as ease-out,
+  <!-- The easing as CSS writes it, on Linear and Curve: its name, and the
+       numbers it stands for. As in Sketch's RGBA fields, the name is a
+       label and a click selects the numbers, ready to change. Type four
+       numbers, or paste a whole easing such as ease-out,
        cubic-bezier(.4, 0, .2, 1) or steps(4); the panel switches to that
        easing's tab. -->
   <label
@@ -55,15 +55,14 @@ export default {
       this.$refs.input.select()
     },
     // Sets what was typed, if it's an easing; otherwise the field goes back
-    // to the current one. On Steps, a lone number is the count.
+    // to the current one.
     commit(event) {
       const { input } = this.$refs
       const { value } = event.target
       this.editing = false
       this.clicked = false
       if (!this.cancelled && value.trim() !== this.text.numbers) {
-        const steps = this.text.name === 'steps' && /^\s*\d+\s*$/.test(value)
-        const timing = parseTiming(steps ? `steps(${value})` : value)
+        const timing = parseTiming(value)
         if (timing) this.$store.commit('setTiming', timing)
       }
       // Vue leaves the input alone when the easing didn't change

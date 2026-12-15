@@ -10,9 +10,9 @@
     >
       {{ emptyMessage }}
     </div>
-    <!-- A Sketch panel, 247 pt wide: the tabs, what the chosen tab sets,
-         the curve, then what every tab shares. Rows 8 pt apart, as in
-         Sketch's own panels. -->
+    <!-- A Sketch panel, 247 pt wide: the tabs, the curve's presets, the
+         curve, the easing, then what every tab shares. Rows 8 pt apart,
+         as in Sketch's own panels. -->
     <div
       class="c-gradientEditor-rows"
       :class="{ 'is-inactive': emptyMessage }"
@@ -25,19 +25,20 @@
         <select-timing/>
         <select-timing-advanced/>
       </div>
+      <div class="c-gradientEditor-curve u-aspect--1-1">
+        <easing-preview/>
+        <easing-edit/>
+      </div>
+      <!-- On Steps, the count is all the easing field would show -->
       <slider-field
-        v-else-if="tab === 'steps'"
+        v-if="tab === 'steps'"
         title="Steps"
         :value="Number($store.state.gradient.steps.number)"
         :min="minSteps"
         :max="maxSteps"
         @change="$store.commit('setSteps', $event)"
       />
-      <div class="c-gradientEditor-curve u-aspect--1-1">
-        <easing-preview/>
-        <easing-edit/>
-      </div>
-      <easing-field/>
+      <easing-field v-else/>
       <select-color-space/>
       <!-- Steps set their own stops, two per step: as in the original, the
            stops slider is only on Linear and Curve -->
