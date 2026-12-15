@@ -21,6 +21,11 @@ export function whileMuted(fn) {
   }
 }
 
+// Whether a layer is being loaded: what the curve's motion skips for
+export function isMuted() {
+  return muted
+}
+
 // Edits held back by whileDeferred, in order, each with its layer
 let pending = null
 

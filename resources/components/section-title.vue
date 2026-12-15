@@ -32,7 +32,8 @@
 
 <script>
 import popupButton from './popup-button.vue'
-import { tabOf } from '../store'
+import { tabOf, whileDeferred } from '../store'
+import { HOLD_EDIT_MS } from '../store/motion'
 import {
   easeMap,
   easeMapAdvanced,
@@ -139,7 +140,8 @@ export default {
       } else {
         this.$store.state.timingFunctionAdvanced = value
       }
-      this.$store.commit('updateXYXY')
+      // The curve moves to the pick: the edit waits for it to start
+      whileDeferred(HOLD_EDIT_MS, () => this.$store.commit('updateXYXY'))
     },
   },
 }

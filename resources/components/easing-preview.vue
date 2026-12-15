@@ -4,13 +4,13 @@
       class="c-easingPreview u-position-cover"
       viewBox="0 0 1 1">
       <polyline
-        v-if="isSteps"
-        :points="$store.state.polyLineString"
+        v-if="line"
+        :points="line"
         class="c-easingPreview-path"
       />
       <path
         v-else
-        :d="`M0 1C ${$store.state.gradient.ease1.x} ${1 - $store.state.gradient.ease1.y} ${$store.state.gradient.ease2.x} ${1 - $store.state.gradient.ease2.y} 1 0`"
+        :d="`M0 1C ${shown.x1} ${1 - shown.y1} ${shown.x2} ${1 - shown.y2} 1 0`"
         class="c-easingPreview-path"
       />
     </svg>
@@ -18,10 +18,23 @@
 </template>
 
 <script>
-import misc from './mixins/misc'
+import { shown } from '../store/motion'
 
 export default {
-  mixins: [misc],
+  computed: {
+    shown() {
+      return shown
+    },
+    // The curve as a line: mid-motion between curve and steps it's the
+    // shape's points, and at rest on Steps it's the store's own. Otherwise
+    // it's the cubic from the handles, so null.
+    line() {
+      if (shown.points) {
+        return shown.xs.map(({ x }, i) => `${x.toFixed(4)},${(1 - shown.points[i]).toFixed(4)}`).join(' ')
+      }
+      return shown.kind === 'steps' ? this.$store.state.polyLineString : null
+    },
+  },
 }
 </script>
 

@@ -32,17 +32,17 @@
       </g>
       <!-- Linear, for reference -->
       <line class="c-easingEdit-guide" x1="0" y1="100%" x2="100%" y2="0" />
-      <g v-if="isCurve">
+      <g v-if="visible" :style="`opacity: ${alpha}`">
         <line
-          :x2="`${ease1.x * 100}%`"
-          :y2="`${100 - ease1.y * 100}%`"
+          :x2="`${shown.x1 * 100}%`"
+          :y2="`${100 - shown.y1 * 100}%`"
           class="c-easingEdit-handleLine"
           x1="0"
           y1="100%"
         />
         <line
-          :x2="`${ease2.x * 100}%`"
-          :y2="`${100 - ease2.y * 100}%`"
+          :x2="`${shown.x2 * 100}%`"
+          :y2="`${100 - shown.y2 * 100}%`"
           class="c-easingEdit-handleLine"
           x1="100%"
           y1="0"
@@ -54,20 +54,22 @@
       <circle class="c-easingEdit-point" cx="0" cy="100%" r="3" />
       <circle class="c-easingEdit-point" cx="100%" cy="0" r="3" />
     </svg>
-    <!-- The control handles, on the Curve tab. Arrow keys move a focused one by 0.01, or
-         0.1 with Shift -->
-    <template v-if="isCurve">
+    <!-- The control handles, drawn where the curve is showing them, so on the
+         Curve tab, and while they fade out of another. Then they can't be
+         reached. Arrow keys move a focused one by 0.01, or 0.1 with Shift -->
+    <template v-if="visible">
       <div
         v-for="handle in handles"
         :key="handle.id"
-        :style="`left: ${handle.ease.x * 100}%; top: ${100 - handle.ease.y * 100}%`"
+        :style="`left: ${handle.x * 100}%; top: ${100 - handle.y * 100}%; opacity: ${alpha}${isCurve ? '' : '; pointer-events: none'}`"
         :class="{ 'is-pressed': $store.state.mouseElement === handle.id }"
         :aria-label="handle.label"
         :aria-valuetext="`x ${handle.ease.x}, y ${handle.ease.y}`"
         :aria-valuenow="handle.ease.x"
         class="c-easingEdit-handle"
         role="slider"
-        tabindex="0"
+        :tabindex="isCurve ? 0 : -1"
+        :aria-hidden="isCurve ? null : 'true'"
         aria-valuemin="0"
         aria-valuemax="1"
         @mousedown.left="down($event, handle.id)"
@@ -79,6 +81,7 @@
       >
         <!-- An SVG diamond, so its outline renders evenly at any scale -->
         <svg
+          :style="`transform: scale(${0.4 + 0.6 * alpha})`"
           class="c-easingEdit-diamond"
           viewBox="0 0 20 20"
           aria-hidden="true"
@@ -99,39 +102,50 @@
 <script>
 import mouse from './mixins/mouse'
 import { tabOf } from '../store'
+import { shown } from '../store/motion'
 
 export default {
   mixins: [mouse],
   computed: {
-    // Linear's handles sit on its ends, and steps have none
+    // Linear's handles sit on its thirds, and steps have none
     isCurve() {
       return tabOf(this.$store.state) === 'curve'
     },
-    ease1() {
-      return this.$store.state.gradient.ease1
+    shown() {
+      return shown
     },
-    ease2() {
-      return this.$store.state.gradient.ease2
+    // The spring overshoots a little: a handle can be a bit more than
+    // there or not there
+    alpha() {
+      return Math.min(1, Math.max(0, shown.alpha))
     },
+    visible() {
+      return this.isCurve || this.alpha > 0
+    },
+    // Each handle is drawn where the curve shows it, and speaks for the
+    // store's real values
     handles() {
+      const { ease1, ease2 } = this.$store.state.gradient
       return [
-        { id: 'ease1', ease: this.ease1, label: 'Start control handle' },
-        { id: 'ease2', ease: this.ease2, label: 'End control handle' },
+        { id: 'ease1', ease: ease1, x: shown.x1, y: shown.y1, label: 'Start control handle' },
+        { id: 'ease2', ease: ease2, x: shown.x2, y: shown.y2, label: 'End control handle' },
       ]
     },
   },
   methods: {
-    // Moves a handle as a drag does, within the square
+    // Moves a handle as a drag does, within the square. Off the Curve tab
+    // a handle can keep focus while it fades out: its keys do nothing.
     nudge(id, dx, dy, event) {
+      if (!this.isCurve) return
       const step = event.shiftKey ? 0.1 : 0.01
-      const ease = this.$store.state.gradient[id]
+      const { x, y } = this.$store.state.gradient[id]
       const clamp = value =>
         Math.min(1, Math.max(0, Math.round(value * 100) / 100))
       this.$store.commit('mouseDown', id)
       this.$store.commit({
         type: 'updateXY',
-        x: clamp(ease.x + dx * step),
-        y: clamp(ease.y + dy * step),
+        x: clamp(x + dx * step),
+        y: clamp(y + dy * step),
       })
       this.$store.commit('mouseUp')
     },

@@ -27,6 +27,8 @@
 
 <script>
 import { easingText, parseTiming } from './helpers/timing'
+import { whileDeferred } from '../store'
+import { HOLD_EDIT_MS } from '../store/motion'
 
 export default {
   data() {
@@ -97,7 +99,12 @@ export default {
       this.clicked = false
       if (!this.cancelled && value.trim() !== this.text.numbers) {
         const timing = parseTiming(value)
-        if (timing) this.$store.commit('setTiming', timing)
+        // The curve moves to it: the edit waits for it to start
+        if (timing) {
+          whileDeferred(HOLD_EDIT_MS, () =>
+            this.$store.commit('setTiming', timing)
+          )
+        }
       }
       // Vue leaves the input alone when the easing didn't change
       input.value = this.text.numbers

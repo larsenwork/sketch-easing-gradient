@@ -34,7 +34,9 @@ canvas.
 ### In the panel
 
 - **Linear, Curve and Steps.** The tabs in the header pick the kind of easing.
-  Each tab names itself in a line above the curve.
+  Each tab names itself in a line above the curve. The curve moves to its new
+  shape when you switch tabs or pick another easing, and it switches at once
+  with Reduce motion on.
 - **Curve.** The title above the curve opens one menu. Pick Ease, Ease In, Ease
   Out, Ease In and Out or Custom, and a type from Basic (CSS's own), Sine,
   Quad, Cubic, Quart, Quint, Expo or Circ. Ease and Custom have no types. Or

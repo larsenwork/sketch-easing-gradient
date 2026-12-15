@@ -19,7 +19,7 @@
     "watch": "cross-env NODE_OPTIONS=--openssl-legacy-provider skpm-build --watch",
     "start": "cross-env NODE_OPTIONS=--openssl-legacy-provider skpm-build --watch --run",
     "postinstall": "patch-package && npm run build && skpm-link",
-    "lint": "eslint src/**/*.js resources/**/*.js"
+    "lint": "eslint 'src/**/*.js' 'resources/**/*.js'"
   },
   "devDependencies": {
     "@babel/core": "^7.1.0",

@@ -1,4 +1,4 @@
-import { easeMap } from './ease-map'
+import { easeMap } from './ease-map.js'
 
 // The easing as CSS writes it, for the easing field: its name, and the
 // numbers it stands for. Rounded as the layer name and the CSS are.
