@@ -2,12 +2,20 @@
   <!-- Linear, Curve and Steps, as a segmented control of icons like the
        one at the top of Sketch's Color panel: the segments on the fields'
        color, the chosen one filled with the accent color. Switching
-       changes only what sits above the curve. -->
+       changes only what sits above the curve. As in Sketch, the fill
+       slides to the tab you pick. -->
   <div
     class="c-easingTabs"
+    :class="{ 'is-sliding': sliding }"
+    :style="{ '--icon-delay': `${iconDelay}ms` }"
     role="radiogroup"
     aria-label="Easing"
   >
+    <span
+      class="c-easingTabs-fill"
+      :style="{ transform: `translateX(${selectedIndex * 100}%)` }"
+      aria-hidden="true"
+    />
     <button
       v-for="tab in tabs"
       :key="tab.value"
@@ -35,9 +43,16 @@
 </template>
 
 <script>
-import { tabOf } from '../store'
+import { tabOf, whileDeferred } from '../store'
 import { easeMap } from './helpers/ease-map'
 import { curve, line, stairs } from './helpers/easing-icons'
+
+// As the transitions in .c-easingTabs.is-sliding
+const SLIDE_MS = 150
+// When the sliding fill gets to the picked tab's icon, by how many tabs it
+// moves: on its curve, half of one tab's width takes 30 ms of the 150, and
+// one and a half tabs' 52 ms
+const ICON_DELAY_MS = [0, 30, 52]
 
 const tabs = [
   { value: 'linear', title: 'Linear', icon: line },
@@ -47,21 +62,42 @@ const tabs = [
 
 export default {
   data() {
-    return { tabs }
+    return { tabs, sliding: false, iconDelay: 0 }
   },
   computed: {
     selected() {
       return tabOf(this.$store.state)
     },
+    selectedIndex() {
+      return tabs.findIndex(tab => tab.value === this.selected)
+    },
+  },
+  beforeDestroy() {
+    clearTimeout(this.slideTimer)
   },
   methods: {
+    // Only a choice made here slides the fill: a layer selected in Sketch
+    // shows its tab at once. The panel changes at once too, but the layer
+    // only once the fill is there: redrawing it would hold back the
+    // slide's first frames.
     choose(value) {
-      this.$store.commit('setTab', value)
+      if (value === this.selected) return
+      const index = tabs.findIndex(tab => tab.value === value)
+      this.iconDelay = ICON_DELAY_MS[Math.abs(index - this.selectedIndex)]
+      this.sliding = true
+      clearTimeout(this.slideTimer)
+      // Longer than the slide, and still ends it with reduced motion,
+      // where it doesn't run
+      this.slideTimer = setTimeout(() => {
+        this.sliding = false
+      }, 300)
+      whileDeferred(SLIDE_MS, () => {
+        this.$store.commit('setTab', value)
+      })
     },
     // Arrow keys move the choice, as in a group of radio buttons
     move(dir) {
-      const index = tabs.findIndex(tab => tab.value === this.selected)
-      const next = tabs[(index + dir + tabs.length) % tabs.length]
+      const next = tabs[(this.selectedIndex + dir + tabs.length) % tabs.length]
       this.choose(next.value)
       this.$nextTick(() => {
         this.$el.querySelector('.is-selected').focus()
@@ -75,6 +111,7 @@ export default {
 /* As Custom and Variables in Sketch's Color panel: 24 pt segments, 2 pt
    inside a 28 pt track */
 .c-easingTabs {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   height: 28px;
@@ -83,7 +120,40 @@ export default {
   background: var(--color-field);
 }
 
+/* The chosen tab's fill, a third of the track, under the icons */
+.c-easingTabs-fill {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / 3);
+  border-radius: 5px;
+  background: var(--color-accent);
+}
+
+/* Fast at first and settling in, as Sketch's own segmented controls
+   move. Sketch's gets there in about 40 ms at 120 fps; this panel draws
+   at 60 fps and its first frame comes about 20 ms after the click, so
+   40 ms showed one frame of the move. 150 ms shows about six. */
+.c-easingTabs.is-sliding .c-easingTabs-fill {
+  transition: transform 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* As in Sketch, the icon you leave turns grey at once, and the one you
+   pick turns white as the fill gets to it, not on the bare track */
+.c-easingTabs.is-sliding .c-easingTabs-tab.is-selected {
+  transition: color 0s var(--icon-delay);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-easingTabs.is-sliding .c-easingTabs-fill,
+  .c-easingTabs.is-sliding .c-easingTabs-tab.is-selected {
+    transition: none;
+  }
+}
+
 .c-easingTabs-tab {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -104,8 +174,13 @@ export default {
 }
 
 .c-easingTabs-tab.is-selected {
-  background: var(--color-accent);
   color: #fff;
+}
+
+/* Held down, a tab you haven't picked darkens, as in Sketch's Color
+   panel; it's picked when you let go */
+.c-easingTabs-tab:not(.is-selected):active {
+  background: var(--color-segment-pressed);
 }
 
 /* A ring only for keyboard focus: Sketch shows none when you click */

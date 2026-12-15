@@ -88,6 +88,7 @@
 
 <script>
 import pluginCall from 'sketch-module-web-view/client'
+import { flushDeferred } from '../store'
 import { copyMenu } from './helpers/code'
 
 export default {
@@ -96,6 +97,8 @@ export default {
       pluginCall('dragWindow')
     },
     close() {
+      // An edit still held back goes to the layer before the panel closes
+      flushDeferred()
       pluginCall('closeWindow')
     },
     // The menu shows under the button; picking a format copies its code

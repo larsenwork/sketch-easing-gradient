@@ -21,9 +21,47 @@ export function whileMuted(fn) {
   }
 }
 
+// Edits held back by whileDeferred, in order, each with its layer
+let pending = null
+
+// Sends the held-back edits now, so a later edit can't land before them
+export function flushDeferred() {
+  if (!pending) return
+  const { timer, edits } = pending
+  pending = null
+  clearTimeout(timer)
+  edits.forEach(args => pluginCall(...args))
+}
+
+// Holds back the edits fn makes for delay ms. Sketch's main thread puts
+// the panel's frames on screen, and an edit keeps it busy redrawing the
+// layer for tens of ms: an animation started with one shows its first
+// frames only once it's mostly done.
+let deferring = false
+export function whileDeferred(delay, fn) {
+  flushDeferred()
+  const edits = []
+  deferring = edits
+  try {
+    fn()
+  } finally {
+    deferring = false
+  }
+  if (edits.length) {
+    pending = { edits, timer: setTimeout(flushDeferred, delay) }
+  }
+}
+
 // Send an edit to the plugin, tagged with the layer it was made for
 function send(state, action, value) {
-  if (!muted && state.targetId) pluginCall(action, value, state.targetId)
+  if (muted || !state.targetId) return
+  const args = [action, value, state.targetId]
+  if (deferring) {
+    deferring.push(args)
+  } else {
+    flushDeferred()
+    pluginCall(...args)
+  }
 }
 
 function isCSSShorthand(state) {
