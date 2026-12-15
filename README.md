@@ -1,32 +1,80 @@
-![Sketch Easing Gradient](https://github.com/larsenwork/sketch-easing-gradient/blob/master/docs/readme/banner_big.png?raw=true)
+# Easing Gradient for Sketch
 
-> **Maintained fork.** The [original plugin](https://github.com/larsenwork/sketch-easing-gradient) by @larsenwork is no longer updated. This fork keeps it working on current macOS and Sketch. Version 0.7.3 fixes the editor window's close button, which did nothing on macOS 10.15 and later.
+![The Easing Gradient panel beside a gradient in Sketch](docs/readme/panel.png)
+
+A Sketch plugin for smoother gradients. Sketch blends a gradient's colors in a
+straight line, which leaves hard edges where it starts and ends. Easing
+Gradient adds color stops along a curve instead, so the gradient fades in and
+out the way an animation eases.
+
+This is a maintained fork of [Andreas Larsen's plugin](https://github.com/larsenwork/sketch-easing-gradient),
+which is no longer updated. It keeps the plugin working in current Sketch and
+macOS, and gives it a panel like Sketch's own.
 
 ## Install
 
-Get the [latest release](https://github.com/artlambi/sketch-easing-gradient/releases/latest) from this fork. Requires Sketch 100 or later, tested in 100.4, 2025.3.4 and 2026.4.2.
+Download `easing-gradients.sketchplugin.zip` from the
+[latest release](https://github.com/artlambi/sketch-easing-gradient/releases/latest),
+unzip it and double-click `easing-gradients.sketchplugin`. Sketch offers
+later updates itself.
 
-## Get started
+Requires Sketch 100 or later. Tested in Sketch 100.4, 2025.3.4 and 2026.4.2.
 
-1.  Create a layer with a gradient and make sure it's selected.
-2.  In the plugin menu go to `Edit Easing Gradient`
-3.  Enjoy the awesomeness.
+## Use it
 
-## Next level
+1. Give a layer a gradient fill, with the colors it starts and ends on.
+2. Choose **Plugins › 🌈 Easing Gradient › Edit Easing Gradient**, or press
+   ⌘⌥G. The panel opens, with or without a selection.
+3. Pick how the colors mix, and the layer updates as you go.
 
-- `Download Demo File` from the plugin menu to get inspired.
-- I'd love to see what you've created so please tweet easing gradient "on/off" pictures where you mention @larsenwork so I get notified and can build an example gallery.
+The panel follows your selection: select another gradient layer and it edits
+that one. It stays with its document's window, and hides when you leave the
+canvas.
 
-## Learn more
+### In the panel
 
-Docs, online editor, link to postCSS plugin and more on [larsenwork.com/easing-gradients](https://larsenwork.com/easing-gradients/).
+- **Linear, Curve and Steps.** The tabs in the header pick the kind of easing.
+- **Curve.** Pick Ease, Ease In, Ease Out or Ease In and Out, or drag the
+  curve's handles for your own. Ease In, Ease Out and Ease In and Out also
+  come in Sine, Quad, Cubic, Quart, Quint, Expo and Circ, beside Basic (CSS's
+  own).
+- **Steps.** Turns the gradient into bands of solid color.
+- **The easing field.** Shows the curve's numbers. Type or paste an easing,
+  such as `ease-out`, `cubic-bezier(.4, 0, .2, 1)` or `steps(4)`.
+- **Color space.** RGB, HSL, Lab, LCH, Linear RGB, Oklab or Oklch. It stays in
+  step with the gradient's color mixing in Sketch's Fill panel.
+- **Color Stops.** How many stops the plugin adds, from 3 to 25. More is
+  smoother.
+- **Copy as code.** The button in the header copies the gradient as CSS,
+  PostCSS, SwiftUI, UIKit (Swift or Objective-C) or Jetpack Compose.
+
+The plugin keeps its settings in the layer's name, after a space, as in
+`Sky ease-in-out;oklch;15`. Leave that part as it is to edit the gradient
+again later.
+
+## More
+
+- **Download Demo File**, in the plugin's menu, downloads a Sketch file of
+  examples.
+- Larsen's [Easing Gradients](https://larsenwork.com/easing-gradients/) page
+  explains the idea and has an editor for the web.
+- [postcss-easing-gradients](https://github.com/larsenwork/postcss-easing-gradients)
+  does the same in CSS.
+- Report a problem or ask for something in
+  [Issues](https://github.com/artlambi/sketch-easing-gradient/issues).
 
 ## Development
 
-This plugin was created using `skpm`, with a simple vue app on top — checkout the [skpm Readme](https://github.com/skpm/skpm/blob/master/README.md).
+Built with [skpm](https://github.com/skpm/skpm), with a Vue app in the panel.
 
-## Screenshots
+```bash
+yarn install
+```
 
-![Ease](https://github.com/larsenwork/sketch-easing-gradient/blob/master/docs/readme/banner_ease.png?raw=true)
+That builds the plugin and links it into Sketch. `npm run watch` rebuilds as
+you edit, `npm run build` builds once and `npm run lint` checks the code.
 
-![Steps](https://github.com/larsenwork/sketch-easing-gradient/blob/master/docs/readme/banner_steps.png?raw=true)
+## Credits
+
+Made by [Andreas Larsen](https://github.com/larsenwork). MIT license, see
+[LICENSE](LICENSE).
