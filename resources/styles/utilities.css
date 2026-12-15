@@ -122,7 +122,8 @@
   outline: none;
 }
 
-select.u-input {
+select.u-input,
+.u-input--popup {
   /* Sketch's popup arrows, from its img-chevrons-up-down-11 asset: two
      3 x 1.5 pt triangles, filled and stroked 1 pt with round joins, in an
      11 pt square. Renders pixel-identical to the asset. */
@@ -140,13 +141,20 @@ select.u-input:disabled {
 /* The arrow is an image, so it can't follow --color-icon: dark mode gets
    its own copy */
 @media (prefers-color-scheme: dark) {
-  select.u-input {
+  select.u-input,
+  .u-input--popup {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 11 11' fill='%23a3a3a3' stroke='%23a3a3a3' stroke-linejoin='round'%3E%3Cpath d='M4 3.5 5.5 2 7 3.5zM4 7.5 5.5 9 7 7.5z'/%3E%3C/svg%3E");
   }
 
   select.u-input:disabled {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 11 11' fill='%23a3a3a3' stroke='%23a3a3a3' stroke-linejoin='round'%3E%3Cg opacity='.4'%3E%3Cpath d='M4 3.5 5.5 2 7 3.5zM4 7.5 5.5 9 7 7.5z'/%3E%3C/g%3E%3C/svg%3E");
   }
+}
+
+/* A button that opens a native menu, as a select does */
+.u-input--popup {
+  cursor: default;
+  text-align: left;
 }
 
 /* :focus, not :focus-visible, which the legacy WebView may not support */

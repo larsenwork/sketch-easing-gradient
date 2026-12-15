@@ -225,6 +225,11 @@ export default new Vuex.Store({
         } else {
           xy = easeMap[state.timingFunction]
         }
+        // Custom (cubic-bezier) has no preset: it keeps the current curve
+        if (!xy) {
+          updateLayerName(state)
+          return
+        }
         state.gradient.ease1.x = xy.x1
         state.gradient.ease1.y = xy.y1
         state.gradient.ease2.x = xy.x2
