@@ -10,8 +10,12 @@
   >
     <!-- Drawn in points, so the dots and lines keep their size -->
     <svg class="c-easingEdit-grid u-position-cover">
-      <line class="c-easingEdit-middle" x1="50%" y1="0" x2="50%" y2="100%" />
-      <line class="c-easingEdit-middle" x1="0" y1="50%" x2="100%" y2="50%" />
+      <!-- In halves from each edge to the middle, each skipping its first
+           point, so they stop inside the tile's edge instead of darkening it -->
+      <line class="c-easingEdit-middle" x1="50%" y1="0" x2="50%" y2="50%" />
+      <line class="c-easingEdit-middle" x1="50%" y1="100%" x2="50%" y2="50%" />
+      <line class="c-easingEdit-middle" x1="0" y1="50%" x2="50%" y2="50%" />
+      <line class="c-easingEdit-middle" x1="100%" y1="50%" x2="50%" y2="50%" />
       <!-- An eighth apart, inside the edges -->
       <g class="c-easingEdit-dots">
         <template v-for="x in 7">
@@ -134,12 +138,14 @@ export default {
 </script>
 
 <style>
-/* The tile: the fields' color and corners */
+/* The tile: the fields' color and corners, inside a faint edge like the
+   one around Sketch's color square */
 .c-easingEdit-grid {
   z-index: -1;
   overflow: visible;
   border-radius: 7px;
   background: var(--color-field);
+  box-shadow: inset 0 0 0 1px var(--color-curve-border);
 }
 
 .c-easingEdit-points {
@@ -150,6 +156,8 @@ export default {
 .c-easingEdit-middle {
   stroke: var(--color-curve-grid);
   stroke-width: 1;
+  /* No dash, a 1 pt gap over the tile's edge, then the rest of the line */
+  stroke-dasharray: 0 1 10000;
 }
 
 .c-easingEdit-dots {

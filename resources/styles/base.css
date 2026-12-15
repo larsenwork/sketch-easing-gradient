@@ -20,6 +20,10 @@
   --color-curve-dot: rgba(0, 0, 0, 0.22);
   --color-curve-guide: rgba(0, 0, 0, 0.18);
   --color-curve-handle-line: rgba(0, 0, 0, 0.4);
+  /* The curve's tile edge: clr-border-strong from Sketch's asset catalog,
+     picked because it matches the edge measured around Sketch's color
+     picker's square (its catalog has no color named for the picker) */
+  --color-curve-border: rgba(0, 0, 0, 0.1);
   --knobSize: var(--spacer-small);
   --trackStroke: var(--stroke-large);
 }
@@ -57,5 +61,7 @@ input[type='range'] {
     --color-curve-dot: rgba(255, 255, 255, 0.25);
     --color-curve-guide: rgba(255, 255, 255, 0.22);
     --color-curve-handle-line: rgba(255, 255, 255, 0.55);
+    /* clr-border-strong's dark value */
+    --color-curve-border: rgba(255, 255, 255, 0.1);
   }
 }
