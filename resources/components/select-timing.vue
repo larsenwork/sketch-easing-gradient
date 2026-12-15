@@ -1,16 +1,13 @@
 <template>
-  <!-- A button that shows a native menu, as Sketch's popup buttons do: a
-       select's menu can't show the curve icons. With no label beside it,
-       as in Sketch's Layer Blur: the curve and its name say what it is. -->
-  <button
-    ref="button"
-    class="u-input u-input--popup c-selectTiming"
-    aria-haspopup="menu"
-    :aria-label="`Easing: ${title}`"
-    @mousedown.left.prevent="open"
-    @keydown.space.prevent="open"
-    @keydown.enter.prevent="open"
-    @keydown.down.prevent="open"
+  <!-- A native menu, as Sketch's popup buttons show: a select's menu can't
+       show the curve icons. With no label beside it, as in Sketch's Layer
+       Blur: the curve and its name say what it is. -->
+  <popup-button
+    class="c-selectTiming"
+    :label="`Easing: ${title}`"
+    :groups="menu"
+    :value="value"
+    @change="pick"
   >
     <svg
       class="c-selectTiming-icon"
@@ -22,11 +19,11 @@
       <path :d="currentIcon" />
     </svg>
     <span class="c-selectTiming-title">{{ title }}</span>
-  </button>
+  </popup-button>
 </template>
 
 <script>
-import pluginCall from 'sketch-module-web-view/client'
+import popupButton from './popup-button.vue'
 import { easeMap } from './helpers/ease-map'
 import { curve } from './helpers/easing-icons'
 
@@ -43,6 +40,7 @@ const groups = [
 ]
 
 export default {
+  components: { popupButton },
   computed: {
     value() {
       return this.$store.state.timingFunction
@@ -55,12 +53,11 @@ export default {
       const option = [].concat(...groups).find(o => o.value === this.value)
       return option ? option.title : ''
     },
-  },
-  mounted() {
-    window.setTimingFunction = value => {
-      this.$store.state.timingFunction = value
-      this.$store.commit('updateXYXY')
-    }
+    menu() {
+      return groups.map(group =>
+        group.map(option => ({ ...option, icon: this.icon(option.value) }))
+      )
+    },
   },
   methods: {
     // Custom keeps the curve you have, so its icon is that curve
@@ -69,16 +66,9 @@ export default {
       const custom = { x1: ease1.x, y1: ease1.y, x2: ease2.x, y2: ease2.y }
       return curve(easeMap[value] || custom)
     },
-    open() {
-      const menu = groups.map(group =>
-        group.map(option => ({ ...option, icon: this.icon(option.value) }))
-      )
-      const r = this.$refs.button.getBoundingClientRect()
-      pluginCall('showEasingMenu', {
-        groups: menu,
-        value: this.$store.state.timingFunction,
-        rect: { x: r.left, y: r.top, width: r.width, height: r.height },
-      })
+    pick(value) {
+      this.$store.state.timingFunction = value
+      this.$store.commit('updateXYXY')
     },
   },
 }

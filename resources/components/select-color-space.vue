@@ -14,25 +14,21 @@
       <circle cx="7" cy="4.5" r="3" />
       <circle cx="5.5" cy="7" r="3" />
     </svg>
-    <select
-      class="u-input c-selectColorSpace-select"
-      aria-label="Color space"
-      v-model="$store.state.colorSpace"
-      @change="$store.commit('updateLayerName')"
+    <popup-button
+      class="c-selectColorSpace-select"
+      :label="`Color space: ${title}`"
+      :groups="menu"
+      :value="$store.state.colorSpace"
+      @change="pick"
     >
-      <option
-        v-for="space in colorSpaces"
-        :key="space"
-        :value="space"
-      >
-        {{ titles[space] || space }}
-      </option>
-    </select>
+      {{ title }}
+    </popup-button>
   </div>
 </template>
 
 <script>
 import { colorSpaces } from './helpers/color-spaces'
+import popupButton from './popup-button.vue'
 
 // The spaces' usual names. The layer name and the CSS keep chroma.js's
 // short ones.
@@ -46,9 +42,24 @@ const titles = {
   oklch: 'Oklch',
 }
 
+const title = space => titles[space] || space
+const menu = [colorSpaces.map(space => ({ value: space, title: title(space) }))]
+
 export default {
+  components: { popupButton },
   data() {
-    return { colorSpaces, titles }
+    return { menu }
+  },
+  computed: {
+    title() {
+      return title(this.$store.state.colorSpace)
+    },
+  },
+  methods: {
+    pick(space) {
+      this.$store.state.colorSpace = space
+      this.$store.commit('updateLayerName')
+    },
   },
 }
 </script>

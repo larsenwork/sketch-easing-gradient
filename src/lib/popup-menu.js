@@ -1,10 +1,11 @@
 /* globals NSMenu, NSMenuItem, NSImage, NSString, NSUTF8StringEncoding,
    NSFont, NSPopUpButtonCell, NSMakeRect, NSMakeSize */
 
-// The easing function menu, shown the way Sketch shows its own popup menus,
-// such as Easing in the prototyping panel: a native menu with a 17 pt curve
-// icon beside each item, groups split by separators, and a check mark on the
-// current one. The page sends its items; this only shows them.
+// A picker's menu, shown the way Sketch shows its own popup menus, such as
+// Easing in the prototyping panel: a native menu, groups split by
+// separators, and a check mark on the current item. Items can have a 17 pt
+// icon, as the easing curves do. The page sends its items; this only shows
+// them.
 
 const NSControlSizeSmall = 1
 
@@ -24,9 +25,10 @@ function icon(path) {
   return image
 }
 
-// groups: arrays of { title, value, icon } ; rect: the page's button, in
-// points from the page's top left. Returns the value picked, or null.
-export default function showEasingMenu(browserWindow, { groups, value, rect }) {
+// groups: arrays of { title, value, icon? } ; rect: the page's button, in
+// points from the page's top left. Returns the value picked, or null when
+// the menu closed without a change.
+export default function showPopupMenu(browserWindow, { groups, value, rect }) {
   const contentView = browserWindow._panel.contentView() // eslint-disable-line no-underscore-dangle
   const menu = NSMenu.alloc().initWithTitle('')
   menu.setAutoenablesItems(false)
@@ -40,7 +42,7 @@ export default function showEasingMenu(browserWindow, { groups, value, rect }) {
         null,
         ''
       )
-      item.setImage(icon(option.icon))
+      if (option.icon) item.setImage(icon(option.icon))
       item.setTag(values.length)
       values.push(option.value)
       menu.addItem(item)

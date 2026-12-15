@@ -6,7 +6,7 @@ import * as helpers from './lib/helpers'
 import { setInterpolation } from './lib/color-interpolation'
 import { findLayer, followSelection } from './lib/follow-selection'
 import { layerName } from './lib/layer-name'
-import showEasingMenu from './lib/easing-menu'
+import showPopupMenu from './lib/popup-menu'
 import showCopyMenu from './lib/copy-menu'
 
 const UI = require('sketch/ui') // eslint-disable-line import/no-unresolved
@@ -227,14 +227,14 @@ export function onEaseGradient() {
     edited(layerId)
   })
 
-  // The easing function picker: a native menu, as in Sketch's own panels
-  webContents.on('showEasingMenu', menu => {
-    const value = showEasingMenu(browserWindow, menu)
-    if (value) {
-      webContents.executeJavaScript(
-        `setTimingFunction(${JSON.stringify(value)})`
-      )
-    }
+  // The pickers: native menus, as in Sketch's own panels. The page hears
+  // when the menu closes, with what was picked or null, so the picker
+  // stops looking pressed.
+  webContents.on('showPopupMenu', menu => {
+    const value = showPopupMenu(browserWindow, menu)
+    webContents.executeJavaScript(
+      `popupMenuClosed(${JSON.stringify(menu.id)}, ${JSON.stringify(value)})`
+    )
   })
 
   // The copy menu: the gradient as code for the platform you pick
