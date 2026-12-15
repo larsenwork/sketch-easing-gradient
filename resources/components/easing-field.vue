@@ -5,10 +5,7 @@
        numbers, or paste a whole easing such as ease-out,
        cubic-bezier(.4, 0, .2, 1) or steps(4); the panel switches to that
        easing's tab. -->
-  <label
-    class="u-input c-easingField"
-    :class="{ 'is-editing': editing }"
-  >
+  <label class="u-input c-easingField" :class="{ 'is-editing': editing }">
     <span class="c-easingField-name">{{ text.name }}</span>
     <input
       ref="input"
@@ -120,9 +117,11 @@ export default {
   cursor: text;
 }
 
+/* As in Sketch's fields, the name is the label, dimmed, and the numbers
+   are the value, at full strength */
 .c-easingField-name {
   flex: none;
-  color: var(--color-label);
+  color: var(--color-label-secondary);
   white-space: nowrap;
   cursor: text;
 }
@@ -136,16 +135,12 @@ export default {
   padding: 0;
   border: none;
   background: none;
-  color: var(--color-label-secondary);
+  color: var(--color-label);
   font: inherit;
   font-variant-numeric: tabular-nums;
   text-align: right;
   outline: none;
   cursor: text;
   -webkit-user-select: text;
-}
-
-.c-easingField.is-editing .c-easingField-input {
-  color: var(--color-label);
 }
 </style>
