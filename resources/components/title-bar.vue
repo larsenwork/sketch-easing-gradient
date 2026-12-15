@@ -13,49 +13,46 @@
       class="c-titleBar-buttons"
       @mousedown.self="drag"
     >
-      <!-- Copy CSS, with Sketch's own Copy CSS Code icon (its img-css-17
-           asset, as in Edit > Copy CSS Code): braces around a semicolon,
-           on the panel itself, as the Color panel's copy button sits -->
+      <!-- Copy, with the Color panel's own copy icon (Sketch's
+           img-square-on-square-dotted-17: a square, and a dotted one
+           behind it). It opens a menu of formats: CSS, PostCSS, SwiftUI,
+           UIKit and Jetpack Compose. -->
       <button
+        ref="copy"
         class="c-titleBar-button"
-        title="Copy CSS Code"
+        title="Copy as Code"
+        aria-haspopup="menu"
         :disabled="!$store.state.targetId"
-        v-clipboard:copy="$store.state.css"
-        v-clipboard:success="copied"
+        @click="copy"
       >
         <svg
           width="17"
           height="17"
           viewBox="0 0 17 17"
+          fill="currentColor"
           aria-hidden="true"
         >
-          <g
-            transform="matrix(1 0 0 -1 0 17)"
-            fill="currentColor"
+          <rect
+            x="6.5"
+            y="2.5"
+            width="8"
+            height="8"
+            rx="3.26"
+            fill="none"
             stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              fill="none"
-              transform="matrix(1 0 0 -1 1.5 13.5)"
-              d="M3.5 0C0 0 2.5 4.583333 0 5C2.5 5.416667 0 10 3.5 10"
-            />
-            <path
-              fill="none"
-              transform="matrix(-1 0 0 -1 15.5 13.5)"
-              d="M3.5 0C0 0 2.5 4.583333 0 5C2.5 5.416667 0 10 3.5 10"
-            />
-            <circle
-              cx="8.5"
-              cy="10.5"
-              r="1"
-              stroke="none"
-            />
-            <path
-              stroke="none"
-              d="M8.375 5.541667C8.208333 5.347222 7.972222 5.166667 7.75 5.027778C7.652778 4.958333 7.611111 4.847222 7.611111 4.736111C7.611111 4.666667 7.638889 4.583333 7.666667 4.513889C7.736111 4.416667 7.861111 4.347222 8 4.347222C8.055556 4.347222 8.125 4.361111 8.180556 4.402778C8.527778 4.638889 8.916667 4.944444 9.152778 5.361111C9.361111 5.722222 9.5 6.208333 9.5 6.736111C9.5 7.583333 9.013889 8 8.430556 8C7.833333 8 7.5 7.569444 7.5 7.083333C7.5 6.527778 7.902778 6.180556 8.361111 6.180556C8.402778 6.180556 8.430556 6.180556 8.513889 6.194444C8.527778 6.194444 8.541667 6.194444 8.555556 6.194444C8.597222 6.194444 8.625 6.180556 8.625 6.125C8.625 6.111111 8.625 6.097222 8.625 6.097222C8.611111 5.888889 8.5 5.680556 8.375 5.541667Z"
-            />
+          />
+          <circle cx="4.5" cy="6.5" r=".5" />
+          <circle cx="2.5" cy="8.5" r=".5" />
+          <circle cx="2.5" cy="10.5" r=".5" />
+          <circle cx="2.5" cy="12.5" r=".5" />
+          <circle cx="4.5" cy="14.5" r=".5" />
+          <circle cx="6.5" cy="14.5" r=".5" />
+          <circle cx="8.5" cy="14.5" r=".5" />
+          <circle cx="10.5" cy="12.5" r=".5" />
+          <g opacity=".5">
+            <circle cx="3" cy="7" r=".5" />
+            <circle cx="3" cy="14" r=".5" />
+            <circle cx="10" cy="14" r=".5" />
           </g>
         </svg>
       </button>
@@ -91,6 +88,7 @@
 
 <script>
 import pluginCall from 'sketch-module-web-view/client'
+import { copyMenu } from './helpers/code'
 
 export default {
   methods: {
@@ -100,8 +98,13 @@ export default {
     close() {
       pluginCall('closeWindow')
     },
-    copied() {
-      pluginCall('showMessage', 'CSS copied!')
+    // The menu shows under the button; picking a format copies its code
+    copy() {
+      const r = this.$refs.copy.getBoundingClientRect()
+      pluginCall('showCopyMenu', {
+        groups: copyMenu(this.$store.state),
+        rect: { x: r.left, y: r.top, width: r.width, height: r.height },
+      })
     },
   },
 }

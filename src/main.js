@@ -6,6 +6,7 @@ import * as helpers from './lib/helpers'
 import { setInterpolation } from './lib/color-interpolation'
 import { findLayer, followSelection } from './lib/follow-selection'
 import showEasingMenu from './lib/easing-menu'
+import showCopyMenu from './lib/copy-menu'
 
 const UI = require('sketch/ui') // eslint-disable-line import/no-unresolved
 const dom = require('sketch/dom') // eslint-disable-line import/no-unresolved
@@ -194,13 +195,15 @@ export function onEaseGradient() {
   let edited = () => {}
   webContents.once('did-finish-load', () => {
     edited = followSelection(browserWindow, target => {
-      webContents.executeJavaScript(
-        target.id
-          ? `setGradientParams(${JSON.stringify(
-              target.params
-            )}, ${JSON.stringify(target.id)})`
-          : `showEmpty(${JSON.stringify(target.reason)})`
-      )
+      let script = `showEmpty(${JSON.stringify(target.reason)})`
+      if (target.shape) {
+        script = `setGradientShape(${JSON.stringify(target.shape)})`
+      } else if (target.id) {
+        script = `setGradientParams(${JSON.stringify(
+          target.params
+        )}, ${JSON.stringify(target.id)})`
+      }
+      webContents.executeJavaScript(script)
     })
   })
 
@@ -232,6 +235,12 @@ export function onEaseGradient() {
         `setTimingFunction(${JSON.stringify(value)})`
       )
     }
+  })
+
+  // The copy menu: the gradient as code for the platform you pick
+  webContents.on('showCopyMenu', menu => {
+    const picked = showCopyMenu(browserWindow, menu)
+    if (picked) UI.message(`🌈 ${picked.copied || picked.title} copied`)
   })
 
   // The page's title bar: dragging it moves the window, and its button

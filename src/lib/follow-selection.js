@@ -28,6 +28,11 @@ export function findLayer(layerId) {
 // selected gradient layer, and reload it when it changes outside the editor
 // (a new selection, or its colors edited in Sketch). Polls, since a plugin
 // can't safely listen for Sketch's selection changes from a window.
+// The params without the gradient's shape, the last of them
+function settingsOf(params) {
+  return JSON.stringify(JSON.parse(params).slice(0, 5))
+}
+
 export function followSelection(browserWindow, onTarget) {
   let shown = null
   const check = () => {
@@ -36,8 +41,19 @@ export function followSelection(browserWindow, onTarget) {
     if (target.layer) {
       const params = helpers.getLayerParams(target.layer, target.gradientFill)
       if (!shown || shown.id !== target.layer.id || shown.params !== params) {
+        // The same layer with the same colors and settings, as last shown or
+        // edited: only its size or gradient direction changed
+        const shapeOnly =
+          shown &&
+          shown.id === target.layer.id &&
+          shown.params !== undefined &&
+          settingsOf(shown.params) === settingsOf(params)
         shown = { id: target.layer.id, params }
-        onTarget({ id: target.layer.id, params })
+        onTarget({
+          id: target.layer.id,
+          params,
+          shape: shapeOnly ? JSON.parse(params)[5] : undefined,
+        })
       }
     } else if (!shown || shown.reason !== target.reason) {
       shown = { reason: target.reason }

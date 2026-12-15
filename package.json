@@ -61,7 +61,6 @@
     "sketch-module-web-view": "^1.2.3",
     "throttleit": "^1.0.0",
     "vue": "^2.5.17",
-    "vue-clipboard2": "^0.2.1",
     "vue-feather-icons": "^4.7.1",
     "vuex": "^3.0.1"
   },

@@ -96,6 +96,11 @@ export default {
       this.$store.state.targetId = null
       this.$store.state.empty = reason
     }
+    // Only the layer's size or gradient direction changed: that's only what
+    // the copy menu writes, so the editor isn't reloaded
+    window.setGradientShape = shape => {
+      this.$store.state.shape = shape
+    }
     window.setGradientParams = (paramsAsString, layerId) => {
       this.$store.state.targetId = layerId
       this.$store.state.empty = null
@@ -140,7 +145,9 @@ export default {
         stopColor,
         colorSpace,
         colorStops,
+        shape,
       ] = JSON.parse(paramsAsString)
+      this.$store.state.shape = shape || null
       this.$store.state.startColor = startColor
       this.$store.state.stopColor = stopColor
       if (colorSpaces.includes(colorSpace)) {

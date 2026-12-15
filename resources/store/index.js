@@ -4,7 +4,6 @@ import pluginCall from 'sketch-module-web-view/client'
 import easingCoordinates from 'easing-coordinates'
 import chroma from 'chroma-js'
 import { easeMap, easeMapAdvanced } from '../components/helpers/ease-map'
-import { colorSpacesWithoutPostcss } from '../components/helpers/color-spaces'
 
 Vue.use(Vuex)
 
@@ -85,45 +84,9 @@ function updateColorStops(state) {
       .mix(state.startColor, state.stopColor, obj.y, state.colorSpace)
       .rgba(false),
   }))
-  const cssArray = colorCoordinates.map(
-    obj => `${chroma(obj.color).css('hsl')} ${rounded(obj.position * 100)}%`
-  )
-  const fallbackCSS = `background-image: linear-gradient(
-    /* Gradient direction goes here */
-    ${cssArray.join(',\n    ')}
-  );`
-  const futureCSS = `background-image: linear-gradient(
-    /* Gradient direction goes here */
-    ${chroma(state.startColor).css('hsl')},
-    ${timingString},
-    ${chroma(state.stopColor).css('hsl')}
-  );`
-  const fallbackBlock = `/*
-* Fallback CSS
-*/
-.forNow {
-  ${fallbackCSS}
-}
-`
-  if (colorSpacesWithoutPostcss.includes(state.colorSpace)) {
-    state.css = `/*
-* postCSS-easing-gradients doesn't support the ${
-      state.colorSpace
-    } color space, so use these color stops (mixed in ${state.colorSpace})
-*/
-${fallbackBlock}`
-  } else {
-    state.css = `/*
-* Future CSS (use it today with postCSS-easing-gradients - note your settings colorMode: '${
-      state.colorSpace
-    }' and colorStops: ${state.colorStops})
-*/
-.future {
-  ${futureCSS}
-}
-
-${fallbackBlock}`
-  }
+  // For the copy menu, which writes them as code
+  state.stops = colorCoordinates
+  state.timingString = timingString
   const sketchArray = colorCoordinates.map(obj => ({
     position: obj.position,
     color: chroma(obj.color).hex('rgba'),
@@ -236,7 +199,11 @@ export default new Vuex.Store({
     polyLineString: [],
     parentBounding: {},
     mouseElement: '',
-    css: '',
+    // What the copy menu writes: the stops as mixed, the easing as CSS
+    // writes it, and the layer's gradient (see helpers/code.js)
+    stops: [],
+    timingString: '',
+    shape: null,
     colorStops: 15,
     gradient: {
       ease1: {
