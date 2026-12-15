@@ -11,19 +11,14 @@
       {{ emptyMessage }}
     </div>
     <!-- A Sketch panel, 247 pt wide: under the header and its tabs, the
-         curve's presets, the curve, the easing, then what every tab
-         shares. Rows 8 pt apart, as in Sketch's own panels. -->
+         section title, the curve, the easing, then what every tab shares.
+         Rows 8 pt apart, as in Sketch's own panels. Every tab has the
+         title, so the curve doesn't move when you switch. -->
     <div
       class="c-gradientEditor-rows"
       :class="{ 'is-inactive': emptyMessage }"
     >
-      <div
-        v-if="tab === 'curve'"
-        class="c-gradientEditor-pair"
-      >
-        <select-timing/>
-        <select-timing-advanced/>
-      </div>
+      <section-title/>
       <div class="c-gradientEditor-curve u-aspect--1-1">
         <easing-preview/>
         <easing-edit/>
@@ -57,8 +52,7 @@
 import pluginCall from 'sketch-module-web-view/client'
 import { whileMuted, tabOf } from './store'
 
-import selectTiming from './components/select-timing.vue'
-import selectTimingAdvanced from './components/select-timing-advanced.vue'
+import sectionTitle from './components/section-title.vue'
 import selectColorSpace from './components/select-color-space.vue'
 import easingEdit from './components/easing-edit.vue'
 import easingPreview from './components/easing-preview.vue'
@@ -76,8 +70,7 @@ const getParensInsides = str => str.match(/\(([^)]+)\)/)[1].split(',')
 export default {
   name: 'app',
   components: {
-    selectTiming,
-    selectTimingAdvanced,
+    sectionTitle,
     selectColorSpace,
     easingEdit,
     easingPreview,
@@ -237,13 +230,6 @@ export default {
 .c-gradientEditor-rows {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-
-/* The preset and its type: 142 and 67 pt, as a slider and its field */
-.c-gradientEditor-pair {
-  display: grid;
-  grid-template-columns: 1fr 67px;
   gap: 8px;
 }
 

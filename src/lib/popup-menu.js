@@ -4,8 +4,9 @@
 // A picker's menu, shown the way Sketch shows its own popup menus, such as
 // Easing in the prototyping panel: a native menu, groups split by
 // separators, and a check mark on the current item. Items can have a 17 pt
-// icon, as the easing curves do. The page sends its items; this only shows
-// them.
+// icon, as the easing curves do, can be disabled, and can be checked on their
+// own, so a menu can check one item per group. The page sends its items; this
+// only shows them.
 
 const NSControlSizeSmall = 1
 
@@ -25,15 +26,26 @@ function icon(path) {
   return image
 }
 
-// groups: arrays of { title, value, icon? } ; rect: the page's button, in
-// points from the page's top left. Returns the value picked, or null when
-// the menu closed without a change.
+// groups: arrays of { title, value, icon?, checked?, disabled? } ; rect: the
+// page's button, in points from the page's top left. When any option has
+// checked, the menu checks the options with checked: true; otherwise it
+// checks the option equal to value. Either way, value picks the item lined up
+// over the button. Multi-check mode means at least one option has a checked
+// field, true or false. In it, value must name a checked item, the one lined
+// up over the button: a dismissed menu leaves that item selected, which can't
+// be told from picking it. Returns the value picked, or null when the menu closed
+// without a pick or the pick was already checked.
 export default function showPopupMenu(browserWindow, { groups, value, rect }) {
   const contentView = browserWindow._panel.contentView() // eslint-disable-line no-underscore-dangle
   const menu = NSMenu.alloc().initWithTitle('')
   menu.setAutoenablesItems(false)
   const values = []
   let selected = null
+  const multiCheck = groups.some(group =>
+    group.some(option => option.checked !== undefined)
+  )
+  const checkedItems = []
+  const allItems = []
   groups.forEach((group, index) => {
     if (index > 0) menu.addItem(NSMenuItem.separatorItem())
     group.forEach(option => {
@@ -43,10 +55,15 @@ export default function showPopupMenu(browserWindow, { groups, value, rect }) {
         ''
       )
       if (option.icon) item.setImage(icon(option.icon))
+      if (option.disabled) item.setEnabled(false)
       item.setTag(values.length)
       values.push(option.value)
       menu.addItem(item)
       if (option.value === value) selected = item
+      if (multiCheck) {
+        allItems.push({ item, checked: !!option.checked })
+        if (option.checked) checkedItems.push(item)
+      }
     })
   })
 
@@ -55,7 +72,16 @@ export default function showPopupMenu(browserWindow, { groups, value, rect }) {
   const cell = NSPopUpButtonCell.alloc().initTextCell_pullsDown('', false)
   cell.setControlSize(NSControlSizeSmall)
   cell.setFont(NSFont.systemFontOfSize(11))
+  // The cell moves the check mark to the item it selects, and setMenu can
+  // select the first item. With several checked items, the page decides which
+  // are checked, so stop the cell before it gets the menu, then set every
+  // state, whatever the cell did.
+  if (multiCheck) cell.setAltersStateOfSelectedItem(false)
   cell.setMenu(menu)
+  // The cell has its own auto-enabling, apart from the menu's: off, so the
+  // disabled items stay disabled
+  cell.setAutoenablesItems(false)
+  allItems.forEach(({ item, checked }) => item.setState(checked ? 1 : 0))
   if (selected) cell.selectItem(selected)
   else cell.selectItem(null)
   const height = contentView.bounds().size.height
@@ -68,6 +94,10 @@ export default function showPopupMenu(browserWindow, { groups, value, rect }) {
   cell.performClickWithFrame_inView(frame, contentView)
 
   const picked = cell.selectedItem()
-  if (!picked || (selected && picked.isEqual(selected))) return null
+  if (!picked) return null
+  // Closing the menu leaves the lined-up item selected, so it counts as no
+  // pick, whether or not it is checked
+  if (selected && picked.isEqual(selected)) return null
+  if (checkedItems.some(item => picked.isEqual(item))) return null
   return values[picked.tag()]
 }

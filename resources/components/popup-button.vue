@@ -36,7 +36,9 @@ window.popupMenuClosed = (id, value) => {
 export default {
   props: {
     label: { type: String, required: true },
-    // Arrays of { value, title, icon? }, split by separators in the menu
+    // Arrays of { value, title, icon?, checked?, disabled? }, split by
+    // separators in the menu. When any option has checked, the menu checks
+    // the options with checked: true instead of the one matching value.
     groups: { type: Array, required: true },
     value: { type: String, required: true },
     disabled: { type: Boolean, default: false },

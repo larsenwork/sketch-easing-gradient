@@ -2,8 +2,9 @@
   <!-- Linear, Curve and Steps, as a segmented control of icons like the
        one at the top of Sketch's Color panel: the segments on the fields'
        color, the chosen one filled with the accent color. Switching
-       changes only what sits above the curve. As in Sketch, the fill
-       slides to the tab you pick. -->
+       changes only the section title's words and what's under the curve:
+       the curve stays put. As in Sketch, the fill slides to the tab you
+       pick. -->
   <div
     class="c-easingTabs"
     :class="{ 'is-sliding': sliding }"
