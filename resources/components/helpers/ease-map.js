@@ -23,11 +23,12 @@ export const easeMap = {
     x2: 0.25,
     y2: 1,
   },
+  // As CSS defines linear: the handles on the curve's ends
   linear: {
-    x1: 0.25,
-    y1: 0.25,
-    x2: 0.75,
-    y2: 0.75,
+    x1: 0,
+    y1: 0,
+    x2: 1,
+    y2: 1,
   },
 }
 

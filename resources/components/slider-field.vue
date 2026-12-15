@@ -3,18 +3,23 @@
        (InspectorSlider): a bar with its title inside, filled up to the
        value, a line at the value while you hover or drag, and a number
        field beside it. Sketch's slider can also mark a preset with a tick;
-       a number of stops has none worth marking. -->
-  <div class="c-sliderField">
+       a number has none worth marking. Disabled, it shows a dash, as
+       Sketch's fields do when a value doesn't apply. -->
+  <div
+    class="c-sliderField"
+    :class="{ 'is-disabled': disabled }"
+  >
     <div
       ref="bar"
       class="c-slider"
       :class="{ 'is-active': hover || dragging }"
       role="slider"
-      tabindex="0"
-      aria-label="Color stops"
+      :tabindex="disabled ? -1 : 0"
+      :aria-label="title"
+      :aria-disabled="disabled ? 'true' : null"
       :aria-valuemin="min"
       :aria-valuemax="max"
-      :aria-valuenow="stops"
+      :aria-valuenow="disabled ? null : value"
       @mouseenter="hover = true"
       @mouseleave="hover = false"
       @mousedown.left.prevent="drag"
@@ -25,19 +30,27 @@
     >
       <div class="c-slider-track">
         <div
+          v-if="!disabled"
           class="c-slider-fill"
-          :style="{ width: `${fraction(stops) * 100}%` }"
+          :style="{ width: `${fraction(value) * 100}%` }"
         />
-        <span class="c-slider-title">Color Stops</span>
+        <span class="c-slider-title">{{ title }}</span>
       </div>
       <div
         class="c-slider-knob"
-        :style="{ left: `${fraction(stops) * 100}%` }"
+        :style="{ left: `${fraction(value) * 100}%` }"
       />
     </div>
     <!-- An 11 pt icon at the field's left, as Sketch's own fields have:
-         "commits" from the central icon system, a stop on a line -->
+         "commits" from the central icon system, a stop on a line. As in
+         Sketch, dragging it left or right changes the number; clicking
+         the number lets you type one. -->
     <div class="c-sliderField-field">
+      <span
+        class="c-sliderField-scrub"
+        aria-hidden="true"
+        @mousedown.left.prevent="scrub"
+      />
       <svg
         class="c-sliderField-icon"
         width="11"
@@ -58,8 +71,9 @@
         class="u-input c-sliderField-input"
         type="text"
         inputmode="numeric"
-        aria-label="Color stops"
-        :value="stops"
+        :aria-label="title"
+        :disabled="disabled"
+        :value="disabled ? '–' : value"
         @change="type($event.target)"
         @keydown.enter="$event.target.blur()"
         @keydown.up.prevent="step(1, $event)"
@@ -70,53 +84,73 @@
 </template>
 
 <script>
-// The range the slider had
-const min = 3
-const max = 25
-
+// A number on a slider, such as Color Stops. Emits change with the new
+// value, already rounded and kept within min and max.
 export default {
-  data() {
-    return { min, max, hover: false, dragging: false }
+  props: {
+    title: { type: String, required: true },
+    value: { type: Number, required: true },
+    min: { type: Number, required: true },
+    max: { type: Number, required: true },
+    disabled: { type: Boolean, default: false },
   },
-  computed: {
-    stops() {
-      return Number(this.$store.state.colorStops)
-    },
+  data() {
+    return { hover: false, dragging: false }
   },
   methods: {
     // Kept on the bar: a layer's name can hold any number of stops
     fraction(value) {
+      const { min, max } = this
       return Math.min(1, Math.max(0, (value - min) / (max - min)))
     },
     set(value) {
-      const stops = Math.min(max, Math.max(min, Math.round(value)))
-      if (stops !== this.stops) {
-        this.$store.state.colorStops = stops
-        this.$store.commit('updateLayerName')
-      }
-      // Show the clamped value even when the store didn't change
-      this.$refs.input.value = stops
+      const { min, max } = this
+      const number = Math.min(max, Math.max(min, Math.round(value)))
+      if (number !== this.value) this.$emit('change', number)
+      // Show the clamped value even when the value didn't change
+      this.$refs.input.value = number
     },
     // As in Sketch's fields, Shift steps by 10. In the field, from what's
     // typed there, even before it's committed.
     step(dir, event) {
+      if (this.disabled) return
       const typed =
         event.target === this.$refs.input ? parseFloat(event.target.value) : NaN
-      const from = Number.isNaN(typed) ? this.stops : typed
+      const from = Number.isNaN(typed) ? this.value : typed
       this.set(from + dir * (event.shiftKey ? 10 : 1))
+    },
+    // Dragging the icon: a step every 2 pt, 10 with Shift, as the arrow
+    // keys step
+    scrub(event) {
+      if (this.disabled) return
+      const from = this.value
+      const startX = event.clientX
+      const follow = e => {
+        const steps = Math.round((e.clientX - startX) / 2)
+        this.set(from + steps * (e.shiftKey ? 10 : 1))
+      }
+      const release = () => {
+        document.body.classList.remove('is-scrubbing')
+        window.removeEventListener('mousemove', follow)
+        window.removeEventListener('mouseup', release)
+      }
+      document.body.classList.add('is-scrubbing')
+      window.addEventListener('mousemove', follow)
+      window.addEventListener('mouseup', release)
     },
     type(input) {
       const value = parseFloat(input.value)
-      if (Number.isNaN(value)) input.value = this.stops
+      if (Number.isNaN(value)) input.value = this.value
       else this.set(value)
     },
     // Pressing anywhere on the bar moves the value there, and dragging
     // follows the pointer
     drag(event) {
+      if (this.disabled) return
       const bar = this.$refs.bar.getBoundingClientRect()
       const follow = e => {
         const x = Math.min(1, Math.max(0, (e.clientX - bar.left) / bar.width))
-        this.set(min + x * (max - min))
+        this.set(this.min + x * (this.max - this.min))
       }
       const release = () => {
         this.dragging = false
@@ -219,6 +253,46 @@ export default {
   left: 8px;
   color: var(--color-icon);
   pointer-events: none;
+}
+
+/* The icon's end of the field, 23 pt wide, where a drag scrubs */
+.c-sliderField-scrub {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  width: 23px;
+  cursor: ew-resize;
+}
+
+/* The cursor stays while you scrub, wherever the pointer goes */
+body.is-scrubbing,
+body.is-scrubbing * {
+  cursor: ew-resize !important;
+}
+
+.c-sliderField.is-disabled .c-sliderField-scrub {
+  cursor: default;
+}
+
+/* Disabled: the title and dash in the secondary label color, the icon
+   faded, and no pointer feedback */
+.c-sliderField.is-disabled .c-slider {
+  cursor: default;
+}
+
+.c-sliderField.is-disabled .c-sliderField-input {
+  color: var(--color-label-secondary);
+  cursor: default;
+}
+
+.c-sliderField.is-disabled .c-sliderField-icon {
+  opacity: 0.5;
+}
+
+.c-sliderField.is-disabled .c-slider-knob {
+  display: none;
 }
 
 /* Over .u-input's full width */

@@ -26,7 +26,7 @@
       </g>
       <!-- Linear, for reference -->
       <line class="c-easingEdit-guide" x1="0" y1="100%" x2="100%" y2="0" />
-      <g v-if="!isSteps">
+      <g v-if="isCurve">
         <line
           :x2="`${ease1.x * 100}%`"
           :y2="`${100 - ease1.y * 100}%`"
@@ -48,9 +48,9 @@
       <circle class="c-easingEdit-point" cx="0" cy="100%" r="3" />
       <circle class="c-easingEdit-point" cx="100%" cy="0" r="3" />
     </svg>
-    <!-- The control handles. Arrow keys move a focused one by 0.01, or
+    <!-- The control handles, on the Curve tab. Arrow keys move a focused one by 0.01, or
          0.1 with Shift -->
-    <template v-if="!isSteps">
+    <template v-if="isCurve">
       <div
         v-for="handle in handles"
         :key="handle.id"
@@ -92,11 +92,15 @@
 
 <script>
 import mouse from './mixins/mouse'
-import misc from './mixins/misc'
+import { tabOf } from '../store'
 
 export default {
-  mixins: [mouse, misc],
+  mixins: [mouse],
   computed: {
+    // Linear's handles sit on its ends, and steps have none
+    isCurve() {
+      return tabOf(this.$store.state) === 'curve'
+    },
     ease1() {
       return this.$store.state.gradient.ease1
     },

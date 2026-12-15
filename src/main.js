@@ -13,10 +13,10 @@ const dom = require('sketch/dom') // eslint-disable-line import/no-unresolved
 const options = {
   identifier: 'easing-gradient',
   title: 'Easing Gradient',
-  // Sketch's panel spacing: 15 pt on every side, with the three menus still
-  // exactly 112 pt wide
-  width: 398,
-  height: 297,
+  // As wide as Sketch's panels, such as Border Settings. The page sets the
+  // height to fit what the chosen tab shows; this is the Curve tab's.
+  width: 247,
+  height: 458,
   alwaysOnTop: true,
   // The editor stays open while you work on the canvas, so its first click
   // shouldn't only focus it. The library replays that click as a plain click:
@@ -24,7 +24,7 @@ const options = {
   acceptsFirstMouse: true,
 }
 
-/* globals __mocha__, NSApp, NSColor, NSDocument, NSEvent, NSPanel, NSView, NSWindowBelow, NSViewWidthSizable,
+/* globals __mocha__, NSApp, NSColor, NSMakeRect, NSDocument, NSEvent, NSPanel, NSView, NSWindowBelow, NSViewWidthSizable,
    NSViewHeightSizable */
 
 // The window is a Sketch panel, built the way Sketch builds its own
@@ -236,6 +236,21 @@ export function onEaseGradient() {
 
   // The page's title bar: dragging it moves the window, and its button
   // closes it
+  // The panel grows and shrinks from its top edge, as Sketch's do, so the
+  // tabs stay under the pointer. The library's setSize keeps the bottom.
+  webContents.on('setHeight', height => {
+    const panel = browserWindow._panel // eslint-disable-line no-underscore-dangle
+    const frame = panel.frame()
+    if (height > 0 && height !== frame.size.height) {
+      const top = frame.origin.y + frame.size.height
+      panel.setFrame_display(
+        NSMakeRect(frame.origin.x, top - height, frame.size.width, height),
+        true
+      )
+      panel.invalidateShadow()
+    }
+  })
+
   webContents.on('dragWindow', () => {
     const event = NSApp.currentEvent()
     if (event) {

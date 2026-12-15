@@ -66,8 +66,15 @@ function updateColorStops(state) {
     )}, ${rounded(state.gradient.ease2.x)}, ${rounded(state.gradient.ease2.y)})`
   }
 
+  // CSS's linear is cubic-bezier(0, 0, 1, 1), but the library samples a
+  // curve evenly in time, which bunches those stops at the ends. The same
+  // line with its handles at a third and two thirds spaces them evenly.
+  const sampled =
+    state.timingFunction === 'linear'
+      ? 'cubic-bezier(0.3333, 0.3333, 0.6667, 0.6667)'
+      : timingString
   const coordinates = easingCoordinates(
-    timingString,
+    sampled,
     state.colorStops - 1 // -1 because it takes steps and not stops
   )
 
@@ -156,6 +163,55 @@ function updateLayerName(state) {
   updateColorStops(state)
 }
 
+// The editor's tabs: a straight line, a curve, or steps
+export function tabOf(state) {
+  if (state.timingFunction === 'steps') return 'steps'
+  if (state.timingFunction === 'linear') return 'linear'
+  return 'curve'
+}
+
+// Moves the handles to the easing function's curve: the given numbers, or
+// the preset's. Custom (cubic-bezier) has no preset: it keeps the current
+// curve.
+function setCurve(state, bezierParams) {
+  if (!state.timingFunction.includes('steps')) {
+    let xy
+    if (bezierParams) {
+      xy = bezierParams
+    } else if (
+      state.timingFunction.includes('ease-') &&
+      state.timingFunctionAdvanced
+    ) {
+      xy =
+        easeMapAdvanced[
+          `${state.timingFunction}-${state.timingFunctionAdvanced}`
+        ]
+    } else {
+      xy = easeMap[state.timingFunction]
+    }
+    if (xy) {
+      state.gradient.ease1.x = xy.x1
+      state.gradient.ease1.y = xy.y1
+      state.gradient.ease2.x = xy.x2
+      state.gradient.ease2.y = xy.y2
+    }
+  }
+  updateLayerName(state)
+}
+
+// Sets the whole easing at once, as a layer's name or the easing field
+// gives it: { timingFunction, timingFunctionAdvanced, params, steps }
+function setTiming(state, timing) {
+  state.timingFunction = timing.timingFunction
+  if (timing.timingFunction === 'steps') {
+    if (timing.steps !== undefined) state.gradient.steps.number = timing.steps
+    updateLayerName(state)
+    return
+  }
+  state.timingFunctionAdvanced = timing.timingFunctionAdvanced || ''
+  setCurve(state, timing.params)
+}
+
 function updateTimingFunction(state) {
   const xyxy = xyxyString(state)
   // TODO: Add some array.find logic here...
@@ -173,6 +229,9 @@ export default new Vuex.Store({
     stopColor: '',
     timingFunction: '',
     timingFunctionAdvanced: '',
+    // The curve you had before you switched to Linear or Steps, to go back
+    // to on the Curve tab
+    curveMemory: null,
     colorSpace: 'lrgb',
     polyLineString: [],
     parentBounding: {},
@@ -210,32 +269,37 @@ export default new Vuex.Store({
       updateTimingFunction(state)
     },
     updateXYXY(state, bezierParams) {
-      if (!state.timingFunction.includes('steps')) {
-        let xy
-        if (bezierParams) {
-          xy = bezierParams
-        } else if (
-          state.timingFunction.includes('ease-') &&
-          state.timingFunctionAdvanced
-        ) {
-          xy =
-            easeMapAdvanced[
-              `${state.timingFunction}-${state.timingFunctionAdvanced}`
-            ]
-        } else {
-          xy = easeMap[state.timingFunction]
-        }
-        // Custom (cubic-bezier) has no preset: it keeps the current curve
-        if (!xy) {
-          updateLayerName(state)
-          return
-        }
-        state.gradient.ease1.x = xy.x1
-        state.gradient.ease1.y = xy.y1
-        state.gradient.ease2.x = xy.x2
-        state.gradient.ease2.y = xy.y2
-      }
+      setCurve(state, bezierParams)
+    },
+    setTiming(state, timing) {
+      setTiming(state, timing)
+    },
+    setSteps(state, number) {
+      state.gradient.steps.number = number
       updateLayerName(state)
+    },
+    setTab(state, tab) {
+      const current = tabOf(state)
+      if (tab === current) return
+      const { ease1, ease2 } = state.gradient
+      if (current === 'curve') {
+        state.curveMemory = {
+          timingFunction: state.timingFunction,
+          timingFunctionAdvanced: state.timingFunctionAdvanced,
+          params: { x1: ease1.x, y1: ease1.y, x2: ease2.x, y2: ease2.y },
+        }
+      }
+      if (tab === 'curve') {
+        setTiming(
+          state,
+          state.curveMemory || {
+            timingFunction: 'ease-in-out',
+            params: easeMap['ease-in-out'],
+          }
+        )
+      } else {
+        setTiming(state, { timingFunction: tab })
+      }
     },
     updateLayerName(state) {
       updateLayerName(state)

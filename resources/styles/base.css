@@ -12,6 +12,9 @@
      the slider fill, measured from its Corner Settings at about 10 % */
   --color-accent: color(display-p3 0.333 0.365 1);
   --color-slider-fill: color(display-p3 0.333 0.365 1 / 0.1);
+  /* A text field being edited: the inspector's own background
+     (clr-inspector-background), inside a ring in the accent color */
+  --color-field-editing: #fff;
   /* The curve editor. Handle lines: sampled from Sketch's path editing */
   --color-curve-grid: rgba(0, 0, 0, 0.07);
   --color-curve-dot: rgba(0, 0, 0, 0.22);
@@ -48,6 +51,7 @@ input[type='range'] {
     --color-label-secondary: rgba(255, 255, 255, 0.5);
     /* The fill is not measured in dark mode yet */
     --color-slider-fill: color(display-p3 0.333 0.365 1 / 0.2);
+    --color-field-editing: rgb(24, 24, 24);
     /* Handle lines: sampled from Sketch's path editing; the rest estimated */
     --color-curve-grid: rgba(255, 255, 255, 0.08);
     --color-curve-dot: rgba(255, 255, 255, 0.25);

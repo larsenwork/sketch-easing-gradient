@@ -10,67 +10,62 @@
     >
       {{ emptyMessage }}
     </div>
+    <!-- A Sketch panel, 247 pt wide: the tabs, what the chosen tab sets,
+         the curve, then what every tab shares. Rows 8 pt apart, as in
+         Sketch's own panels. -->
     <div
-      class="c-gradientEditor-rowOne u-grid"
+      class="c-gradientEditor-rows"
       :class="{ 'is-inactive': emptyMessage }"
     >
-      <select-timing/>
-      <select-timing-advanced/>
+      <easing-tabs/>
+      <div
+        v-if="tab === 'curve'"
+        class="c-gradientEditor-pair"
+      >
+        <select-timing/>
+        <select-timing-advanced/>
+      </div>
+      <slider-field
+        v-else-if="tab === 'steps'"
+        title="Steps"
+        :value="Number($store.state.gradient.steps.number)"
+        :min="minSteps"
+        :max="maxSteps"
+        @change="$store.commit('setSteps', $event)"
+      />
+      <div class="c-gradientEditor-curve u-aspect--1-1">
+        <easing-preview/>
+        <easing-edit/>
+      </div>
+      <easing-field/>
       <select-color-space/>
-    </div>
-    <div
-      class="c-gradientEditor-rowTwo u-grid"
-      :class="{ 'is-inactive': emptyMessage }"
-    >
-      <div
-        class="c-gradientEditor-ease u-position-relative"
-      >
-        <div
-          class="u-aspect--1-1"
-        >
-          <easing-preview/>
-          <easing-edit/>
-        </div>
-      </div>
-
-      <div
-        class="u-aspect--1-1"
-      >
-        <div
-          class="c-gradientEditor-buttons"
-        >
-          <div
-            class="c-gradientEditor-slider u-marginBottom"
-          >
-            <step-edit
-              v-if="isSteps"
-            />
-            <stop-edit
-              v-else
-            />
-          </div>
-          <copy-css/>
-        </div>
-      </div>
+      <!-- On Steps, the steps set the stops -->
+      <slider-field
+        title="Color Stops"
+        :value="Number($store.state.colorStops)"
+        :min="3"
+        :max="25"
+        :disabled="tab === 'steps'"
+        @change="setColorStops"
+      />
     </div>
   </div>
 </template>
 
 <script>
-import { CodeIcon } from 'vue-feather-icons'
 import pluginCall from 'sketch-module-web-view/client'
-import { whileMuted } from './store'
+import { whileMuted, tabOf } from './store'
 
 import selectTiming from './components/select-timing.vue'
 import selectTimingAdvanced from './components/select-timing-advanced.vue'
 import selectColorSpace from './components/select-color-space.vue'
 import easingEdit from './components/easing-edit.vue'
 import easingPreview from './components/easing-preview.vue'
-import copyCss from './components/copy-css.vue'
+import easingTabs from './components/easing-tabs.vue'
+import easingField from './components/easing-field.vue'
+import sliderField from './components/slider-field.vue'
 import titleBar from './components/title-bar.vue'
-import stepEdit from './components/step-edit.vue'
-import stopEdit from './components/stop-edit.vue'
-import misc from './components/mixins/misc'
+import { minSteps, maxSteps } from './components/helpers/timing'
 import {
   colorSpaces,
   defaultColorSpace,
@@ -80,18 +75,19 @@ const getParensInsides = str => str.match(/\(([^)]+)\)/)[1].split(',')
 
 export default {
   name: 'app',
-  mixins: [misc],
   components: {
-    CodeIcon,
     selectTiming,
     selectTimingAdvanced,
     selectColorSpace,
     easingEdit,
     easingPreview,
-    copyCss,
-    stepEdit,
-    stopEdit,
+    easingTabs,
+    easingField,
+    sliderField,
     titleBar,
+  },
+  data() {
+    return { minSteps, maxSteps, height: 0 }
   },
   created() {
     // The plugin shows the selected gradient layer with setGradientParams,
@@ -106,7 +102,17 @@ export default {
       whileMuted(() => this.loadParams(paramsAsString))
     }
   },
+  // The window is as tall as the panel: its height changes with the tab
+  mounted() {
+    this.fitWindow()
+  },
+  updated() {
+    this.fitWindow()
+  },
   computed: {
+    tab() {
+      return tabOf(this.$store.state)
+    },
     emptyMessage() {
       return {
         none: 'Select a layer with a gradient fill',
@@ -116,6 +122,17 @@ export default {
     },
   },
   methods: {
+    fitWindow() {
+      const height = Math.ceil(this.$el.getBoundingClientRect().height)
+      if (height !== this.height) {
+        this.height = height
+        pluginCall('setHeight', height)
+      }
+    },
+    setColorStops(stops) {
+      this.$store.state.colorStops = stops
+      this.$store.commit('updateLayerName')
+    },
     loadParams(paramsAsString) {
       const [
         startColor,
@@ -136,27 +153,30 @@ export default {
         )
       }
       this.$store.state.colorStops = colorStops
+      // A new layer: the Curve tab starts from its own curve
+      this.$store.state.curveMemory = null
 
       if (timingFunction.includes('cubic-bezier')) {
-        this.$store.state.timingFunction = 'cubic-bezier'
         const bezierParams = getParensInsides(timingFunction)
-        if (bezierParams.length === 4) {
-          const params = {
-            x1: parseFloat(bezierParams[0]),
-            y1: parseFloat(bezierParams[1]),
-            x2: parseFloat(bezierParams[2]),
-            y2: parseFloat(bezierParams[3]),
-          }
-          this.$store.commit('updateXYXY', params)
-        }
+        this.$store.commit('setTiming', {
+          timingFunction: 'cubic-bezier',
+          params:
+            bezierParams.length === 4
+              ? {
+                  x1: parseFloat(bezierParams[0]),
+                  y1: parseFloat(bezierParams[1]),
+                  x2: parseFloat(bezierParams[2]),
+                  y2: parseFloat(bezierParams[3]),
+                }
+              : undefined,
+        })
       } else if (timingFunction.includes('steps')) {
-        this.$store.state.timingFunction = 'steps'
-        const stepsParams = getParensInsides(timingFunction)
-        this.$store.state.gradient.steps.number = stepsParams[0]
-        this.$store.commit('updateLayerName')
+        this.$store.commit('setTiming', {
+          timingFunction: 'steps',
+          steps: parseInt(getParensInsides(timingFunction)[0], 10),
+        })
       } else {
-        this.$store.state.timingFunction = timingFunction
-        this.$store.commit('updateXYXY')
+        this.$store.commit('setTiming', { timingFunction })
       }
     },
   },
@@ -165,11 +185,9 @@ export default {
 
 <style>
 .c-gradientEditor {
+  /* As tall as its content: the window follows it */
   width: 100vw;
-  height: 100vh;
-  /* Sketch's panels inset their content 15 pt. With the window 398 pt wide
-     the three menus stay exactly 112 pt, so their arrows land on whole
-     pixels. */
+  /* Sketch's panels inset their content 15 pt */
   padding: 0 15px 15px;
   position: relative;
 }
@@ -194,28 +212,23 @@ export default {
   font: 600 13px -apple-system;
 }
 
-.c-gradientEditor-rowOne {
-  grid-template-columns: repeat(3, 1fr);
-  grid-gap: 16px;
-  margin-bottom: 16px;
-}
-
-.c-gradientEditor-rowTwo {
-  grid-template-columns: repeat(2, 1fr);
-  grid-gap: 16px;
-}
-
-.c-gradientEditor-ease {
-  padding: calc(var(--spacer-xsmall) / 2);
-}
-
-.c-gradientEditor-buttons {
+.c-gradientEditor-rows {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 8px;
 }
 
-.c-gradientEditor-slider {
-  width: 100%;
+/* The preset and its type: 142 and 67 pt, as a slider and its field */
+.c-gradientEditor-pair {
+  display: grid;
+  grid-template-columns: 1fr 67px;
+  gap: 8px;
+}
+
+/* The curve fills the panel's width; 4 pt more space under it sets it
+   apart from the settings it shares with every tab */
+.c-gradientEditor-curve {
+  position: relative;
+  margin-bottom: 4px;
 }
 </style>

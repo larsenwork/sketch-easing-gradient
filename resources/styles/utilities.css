@@ -148,6 +148,16 @@ select.u-input:disabled {
   box-shadow: 0 0 0 2px var(--color-focus);
 }
 
+/* A text field you're typing in, as Sketch's: it turns the inspector's
+   color, with a 1.5 pt accent ring just inside its edge. Sampled from the
+   Color panel's RGBA fields. .is-editing is for a field built around its
+   input, such as the easing field. */
+input.u-input:focus,
+.u-input.is-editing {
+  background-color: var(--color-field-editing);
+  box-shadow: inset 0 0 0 1.5px var(--color-accent);
+}
+
 /* Icon buttons, like the ones beside Sketch's inspector headings */
 .u-input--inline {
   justify-content: center;

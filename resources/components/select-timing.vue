@@ -1,59 +1,58 @@
 <template>
-  <div>
-    <div id="easing-function-label" class="u-input-label">
-      Easing function
-    </div>
-    <!-- A button that shows a native menu, as Sketch's popup buttons do: a
-         select's menu can't show the curve icons -->
-    <button
-      id="easing-function"
-      ref="button"
-      class="u-input u-input--popup"
-      aria-haspopup="menu"
-      aria-labelledby="easing-function-label easing-function"
-      @mousedown.left.prevent="open"
-      @keydown.space.prevent="open"
-      @keydown.enter.prevent="open"
-      @keydown.down.prevent="open"
+  <!-- A button that shows a native menu, as Sketch's popup buttons do: a
+       select's menu can't show the curve icons. With no label beside it,
+       as in Sketch's Layer Blur: the curve and its name say what it is. -->
+  <button
+    ref="button"
+    class="u-input u-input--popup c-selectTiming"
+    aria-haspopup="menu"
+    :aria-label="`Easing: ${title}`"
+    @mousedown.left.prevent="open"
+    @keydown.space.prevent="open"
+    @keydown.enter.prevent="open"
+    @keydown.down.prevent="open"
+  >
+    <svg
+      class="c-selectTiming-icon"
+      width="17"
+      height="17"
+      viewBox="0 0 17 17"
+      aria-hidden="true"
     >
-      {{ title }}
-    </button>
-  </div>
+      <path :d="currentIcon" />
+    </svg>
+    <span class="c-selectTiming-title">{{ title }}</span>
+  </button>
 </template>
 
 <script>
 import pluginCall from 'sketch-module-web-view/client'
 import { easeMap } from './helpers/ease-map'
+import { curve } from './helpers/easing-icons'
 
-// A curve from (0, 0) to (1, 1) drawn in a 17 pt icon, from (2.5, 14.5) to
-// (14.5, 2.5), as in Sketch's easing icons
-const point = (x, y) => `${2.5 + 12 * x} ${14.5 - 12 * y}`
-const curve = ({ x1, y1, x2, y2 }) =>
-  `M${point(0, 0)}C${point(x1, y1)} ${point(x2, y2)} ${point(1, 1)}`
-// Four steps up, for steps()
-const stairs = 'M2.5 14.5H5.5V11.5H8.5V8.5H11.5V5.5H14.5V2.5'
-
-// The easing functions, grouped and named as in Sketch's own Easing menu.
-// The values are the CSS ones the layer name and CSS use.
+// The curves, grouped and named as in Sketch's own Easing menu. The values
+// are the CSS ones the layer name and CSS use. Linear and Steps are tabs.
 const groups = [
-  [{ value: 'linear', title: 'Linear' }],
   [
     { value: 'ease', title: 'Ease' },
     { value: 'ease-in', title: 'Ease In' },
     { value: 'ease-out', title: 'Ease Out' },
     { value: 'ease-in-out', title: 'Ease In and Out' },
   ],
-  [
-    { value: 'cubic-bezier', title: 'Custom' },
-    { value: 'steps', title: 'Steps' },
-  ],
+  [{ value: 'cubic-bezier', title: 'Custom' }],
 ]
 
 export default {
   computed: {
+    value() {
+      return this.$store.state.timingFunction
+    },
+    // The curve you have, which the type can change from the preset's
+    currentIcon() {
+      return this.icon('cubic-bezier')
+    },
     title() {
-      const value = this.$store.state.timingFunction
-      const option = [].concat(...groups).find(o => o.value === value)
+      const option = [].concat(...groups).find(o => o.value === this.value)
       return option ? option.title : ''
     },
   },
@@ -64,18 +63,15 @@ export default {
     }
   },
   methods: {
-    open() {
+    // Custom keeps the curve you have, so its icon is that curve
+    icon(value) {
       const { ease1, ease2 } = this.$store.state.gradient
-      // Custom keeps the curve you have, so its icon is that curve
       const custom = { x1: ease1.x, y1: ease1.y, x2: ease2.x, y2: ease2.y }
+      return curve(easeMap[value] || custom)
+    },
+    open() {
       const menu = groups.map(group =>
-        group.map(option => ({
-          ...option,
-          icon:
-            option.value === 'steps'
-              ? stairs
-              : curve(easeMap[option.value] || custom),
-        }))
+        group.map(option => ({ ...option, icon: this.icon(option.value) }))
       )
       const r = this.$refs.button.getBoundingClientRect()
       pluginCall('showEasingMenu', {
@@ -87,3 +83,28 @@ export default {
   },
 }
 </script>
+
+<style>
+.c-selectTiming {
+  gap: 4px;
+  padding-left: 4px;
+}
+
+.c-selectTiming-icon {
+  flex: none;
+  color: var(--color-icon);
+}
+
+.c-selectTiming-icon path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.c-selectTiming-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style>
