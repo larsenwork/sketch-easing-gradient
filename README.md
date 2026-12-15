@@ -1,6 +1,9 @@
 # Easing Gradient for Sketch
 
-![The Easing Gradient panel beside a gradient in Sketch](docs/readme/panel.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/panel-dark.png">
+  <img alt="The Easing Gradient panel beside a gradient in Sketch" src="docs/readme/panel-light.png">
+</picture>
 
 A Sketch plugin for smoother gradients. Sketch blends a gradient's colors in a
 straight line, which leaves hard edges where it starts and ends. Easing
