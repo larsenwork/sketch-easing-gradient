@@ -39,13 +39,14 @@
       </div>
       <easing-field/>
       <select-color-space/>
-      <!-- On Steps, the steps set the stops -->
+      <!-- Steps set their own stops, two per step: as in the original, the
+           stops slider is only on Linear and Curve -->
       <slider-field
+        v-if="tab !== 'steps'"
         title="Color Stops"
         :value="Number($store.state.colorStops)"
         :min="3"
         :max="25"
-        :disabled="tab === 'steps'"
         @change="setColorStops"
       />
     </div>

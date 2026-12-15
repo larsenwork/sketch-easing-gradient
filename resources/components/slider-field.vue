@@ -3,23 +3,18 @@
        (InspectorSlider): a bar with its title inside, filled up to the
        value, a line at the value while you hover or drag, and a number
        field beside it. Sketch's slider can also mark a preset with a tick;
-       a number has none worth marking. Disabled, it shows a dash, as
-       Sketch's fields do when a value doesn't apply. -->
-  <div
-    class="c-sliderField"
-    :class="{ 'is-disabled': disabled }"
-  >
+       a number has none worth marking. -->
+  <div class="c-sliderField">
     <div
       ref="bar"
       class="c-slider"
       :class="{ 'is-active': hover || dragging }"
       role="slider"
-      :tabindex="disabled ? -1 : 0"
+      tabindex="0"
       :aria-label="title"
-      :aria-disabled="disabled ? 'true' : null"
       :aria-valuemin="min"
       :aria-valuemax="max"
-      :aria-valuenow="disabled ? null : value"
+      :aria-valuenow="value"
       @mouseenter="hover = true"
       @mouseleave="hover = false"
       @mousedown.left.prevent="drag"
@@ -30,7 +25,6 @@
     >
       <div class="c-slider-track">
         <div
-          v-if="!disabled"
           class="c-slider-fill"
           :style="{ width: `${fraction(value) * 100}%` }"
         />
@@ -72,8 +66,7 @@
         type="text"
         inputmode="numeric"
         :aria-label="title"
-        :disabled="disabled"
-        :value="disabled ? '–' : value"
+        :value="value"
         @change="type($event.target)"
         @keydown.enter="$event.target.blur()"
         @keydown.up.prevent="step(1, $event)"
@@ -92,10 +85,14 @@ export default {
     value: { type: Number, required: true },
     min: { type: Number, required: true },
     max: { type: Number, required: true },
-    disabled: { type: Boolean, default: false },
   },
   data() {
     return { hover: false, dragging: false }
+  },
+  // Removed mid-drag, as Color Stops is when a layer with steps gets
+  // selected: the drag ends, so its listeners and cursor don't stay
+  beforeDestroy() {
+    if (this.release) this.release()
   },
   methods: {
     // Kept on the bar: a layer's name can hold any number of stops
@@ -113,7 +110,6 @@ export default {
     // As in Sketch's fields, Shift steps by 10. In the field, from what's
     // typed there, even before it's committed.
     step(dir, event) {
-      if (this.disabled) return
       const typed =
         event.target === this.$refs.input ? parseFloat(event.target.value) : NaN
       const from = Number.isNaN(typed) ? this.value : typed
@@ -122,7 +118,6 @@ export default {
     // Dragging the icon: a step every 2 pt, 10 with Shift, as the arrow
     // keys step
     scrub(event) {
-      if (this.disabled) return
       const from = this.value
       const startX = event.clientX
       const follow = e => {
@@ -130,10 +125,12 @@ export default {
         this.set(from + steps * (e.shiftKey ? 10 : 1))
       }
       const release = () => {
+        this.release = null
         document.body.classList.remove('is-scrubbing')
         window.removeEventListener('mousemove', follow)
         window.removeEventListener('mouseup', release)
       }
+      this.release = release
       document.body.classList.add('is-scrubbing')
       window.addEventListener('mousemove', follow)
       window.addEventListener('mouseup', release)
@@ -146,17 +143,18 @@ export default {
     // Pressing anywhere on the bar moves the value there, and dragging
     // follows the pointer
     drag(event) {
-      if (this.disabled) return
       const bar = this.$refs.bar.getBoundingClientRect()
       const follow = e => {
         const x = Math.min(1, Math.max(0, (e.clientX - bar.left) / bar.width))
         this.set(this.min + x * (this.max - this.min))
       }
       const release = () => {
+        this.release = null
         this.dragging = false
         window.removeEventListener('mousemove', follow)
         window.removeEventListener('mouseup', release)
       }
+      this.release = release
       this.dragging = true
       follow(event)
       window.addEventListener('mousemove', follow)
@@ -270,29 +268,6 @@ export default {
 body.is-scrubbing,
 body.is-scrubbing * {
   cursor: ew-resize !important;
-}
-
-.c-sliderField.is-disabled .c-sliderField-scrub {
-  cursor: default;
-}
-
-/* Disabled: the title and dash in the secondary label color, the icon
-   faded, and no pointer feedback */
-.c-sliderField.is-disabled .c-slider {
-  cursor: default;
-}
-
-.c-sliderField.is-disabled .c-sliderField-input {
-  color: var(--color-label-secondary);
-  cursor: default;
-}
-
-.c-sliderField.is-disabled .c-sliderField-icon {
-  opacity: 0.5;
-}
-
-.c-sliderField.is-disabled .c-slider-knob {
-  display: none;
 }
 
 /* Over .u-input's full width */
