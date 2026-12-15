@@ -10,14 +10,13 @@
     >
       {{ emptyMessage }}
     </div>
-    <!-- A Sketch panel, 247 pt wide: the tabs, the curve's presets, the
-         curve, the easing, then what every tab shares. Rows 8 pt apart,
-         as in Sketch's own panels. -->
+    <!-- A Sketch panel, 247 pt wide: under the header and its tabs, the
+         curve's presets, the curve, the easing, then what every tab
+         shares. Rows 8 pt apart, as in Sketch's own panels. -->
     <div
       class="c-gradientEditor-rows"
       :class="{ 'is-inactive': emptyMessage }"
     >
-      <easing-tabs/>
       <div
         v-if="tab === 'curve'"
         class="c-gradientEditor-pair"
@@ -63,7 +62,6 @@ import selectTimingAdvanced from './components/select-timing-advanced.vue'
 import selectColorSpace from './components/select-color-space.vue'
 import easingEdit from './components/easing-edit.vue'
 import easingPreview from './components/easing-preview.vue'
-import easingTabs from './components/easing-tabs.vue'
 import easingField from './components/easing-field.vue'
 import sliderField from './components/slider-field.vue'
 import titleBar from './components/title-bar.vue'
@@ -83,7 +81,6 @@ export default {
     selectColorSpace,
     easingEdit,
     easingPreview,
-    easingTabs,
     easingField,
     sliderField,
     titleBar,

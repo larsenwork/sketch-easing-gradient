@@ -3,11 +3,13 @@
     class="c-titleBar"
     @mousedown.self="drag"
   >
-    <span
-      class="c-titleBar-title"
-      @mousedown="drag"
-    >
-      Easing Gradient
+    <!-- No title: as in Sketch's Color panel, the tabs sit in the header.
+         There they're centered; here they're on the left, leaving the
+         right for Copy and Close. -->
+    <!-- Dimmed, the tabs take no clicks; the span around them does, so a
+         press there doesn't drag the panel -->
+    <span class="c-titleBar-tabs">
+      <easing-tabs :class="{ 'is-inactive': $store.state.empty }"/>
     </span>
     <span
       class="c-titleBar-buttons"
@@ -90,8 +92,10 @@
 import pluginCall from 'sketch-module-web-view/client'
 import { flushDeferred } from '../store'
 import { copyMenu } from './helpers/code'
+import easingTabs from './easing-tabs.vue'
 
 export default {
+  components: { easingTabs },
   methods: {
     drag() {
       pluginCall('dragWindow')
@@ -114,12 +118,10 @@ export default {
 </script>
 
 <style>
-/* Sketch-style header: title on the left, close button on the right, in
-   place of the macOS title bar and its traffic lights. Spacing and type as
-   in Sketch's own panels, such as Corner Settings: the close button 19 pt
-   square, 15 pt from the top and right, the title in 11 pt semibold (as
-   Sketch's MSPanelHostController sets it), and the
-   content 12 pt below. */
+/* Sketch-style header, in place of the macOS title bar and its traffic
+   lights: as in Sketch's Color panel, the tabs and the buttons centered
+   24 pt from the top, and the close button 15 pt from the right. The
+   content starts 46 pt down, where it did under the old title. */
 .c-titleBar {
   display: flex;
   align-items: center;
@@ -128,15 +130,14 @@ export default {
      the window: the full width, from the top edge down to the content */
   height: 46px;
   margin: 0 -15px;
-  padding: 15px 15px 12px;
+  padding: 12px 15px 10px;
   cursor: default;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.c-titleBar-title {
-  color: var(--color-label);
-  font: 600 11px -apple-system;
+.c-titleBar-tabs {
+  display: flex;
 }
 
 .c-titleBar-buttons {

@@ -108,26 +108,27 @@ export default {
 </script>
 
 <style>
-/* As Custom and Variables in Sketch's Color panel: 24 pt segments, 2 pt
-   inside a 28 pt track */
+/* As the Solid, Gradient and Image tabs in the header of Sketch's Color
+   panel: a 24 pt track of 45 pt segments, the chosen one filled to its
+   edges */
 .c-easingTabs {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  height: 28px;
-  padding: 2px;
-  border-radius: 7px;
+  width: 135px;
+  height: 24px;
+  border-radius: 8px;
   background: var(--color-field);
 }
 
 /* The chosen tab's fill, a third of the track, under the icons */
 .c-easingTabs-fill {
   position: absolute;
-  top: 2px;
-  bottom: 2px;
-  left: 2px;
-  width: calc((100% - 4px) / 3);
-  border-radius: 5px;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% / 3);
+  border-radius: 8px;
   background: var(--color-accent);
 }
 
@@ -160,7 +161,7 @@ export default {
   min-width: 0;
   padding: 0;
   border: none;
-  border-radius: 5px;
+  border-radius: 8px;
   background: none;
   color: var(--color-icon);
   outline: none;
