@@ -41,20 +41,6 @@
   margin: 0 !important;
 }
 
-.u-knob {
-  border-radius: 50%;
-  width: calc(1.5 * var(--spacer-small));
-  height: calc(1.5 * var(--spacer-small));
-  position: absolute;
-  background-color: var(--color-bright);
-  box-shadow: var(--shadow);
-  transform: translate(-50%, -50%);
-
-  &:hover {
-    box-shadow: var(--shadow--hover);
-  }
-}
-
 .u-grid {
   display: grid;
   grid-gap: var(--spacer-small);

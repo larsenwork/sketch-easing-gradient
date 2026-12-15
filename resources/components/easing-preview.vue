@@ -34,7 +34,9 @@ export default {
   fill: none;
   stroke-width: var(--stroke-medium);
   stroke-linecap: round;
-  stroke: currentColor;
+  stroke-linejoin: round;
+  /* The curve in the accent color, as Sketch shows a selected path */
+  stroke: var(--color-accent);
   vector-effect: non-scaling-stroke;
 }
 </style>

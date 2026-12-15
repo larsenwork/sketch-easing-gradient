@@ -8,6 +8,8 @@ export default {
       this.move(event)
     })
     document.addEventListener('mouseup', this.up)
+    // A release outside the window never reaches the page
+    window.addEventListener('blur', this.up)
   },
   methods: {
     up() {
@@ -22,6 +24,11 @@ export default {
     },
     move: throttle(function(event) { // eslint-disable-line
       const element = this.$store.state.mouseElement
+      // The button was let go outside the window: end the drag
+      if (element && event.type === 'mousemove' && event.buttons === 0) {
+        this.up()
+        return
+      }
       if (element) {
         const cursorX =
           typeof event.clientX === 'number'

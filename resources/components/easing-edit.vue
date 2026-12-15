@@ -1,95 +1,92 @@
 <template>
+  <!-- The curve's frame, drawn as Sketch draws a path you edit: a tile in
+       the fields' color with a dot grid and faint middle lines, circles on
+       the curve's two ends, and diamonds on the two control handles, joined
+       to their ends by gray lines -->
   <div
     class="c-easingEdit u-position-cover"
     @touchmove="move"
     @touchend.prevent="up"
   >
-    <svg
-      class="c-easingEdit-lines u-position-cover"
-      viewBox="0 0 1 1"
-    >
-      <line
-        class="c-easingEdit-thinLine"
-        x1=".25"
-        y1="0"
-        x2=".25"
-        y2="1"
-      />
-      <line
-        class="c-easingEdit-thinLine"
-        x1=".5"
-        y1="0"
-        x2=".5"
-        y2="1"
-      />
-      <line
-        class="c-easingEdit-thinLine"
-        x1=".75"
-        y1="0"
-        x2=".75"
-        y2="1"
-      />
-      <line
-        class="c-easingEdit-thinLine"
-        x1="0"
-        y1=".25"
-        x2="1"
-        y2=".25"
-      />
-      <line
-        class="c-easingEdit-thinLine"
-        x1="0"
-        y1=".5"
-        x2="1"
-        y2=".5"
-      />
-      <line
-        class="c-easingEdit-thinLine"
-        x1="0"
-        y1=".75"
-        x2="1"
-        y2=".75"
-      />
-      <rect
-        class="c-easingEdit-helpLine"
-        x="0"
-        y="0"
-        width="1"
-        height="1"
-      />
+    <!-- Drawn in points, so the dots and lines keep their size -->
+    <svg class="c-easingEdit-grid u-position-cover">
+      <line class="c-easingEdit-middle" x1="50%" y1="0" x2="50%" y2="100%" />
+      <line class="c-easingEdit-middle" x1="0" y1="50%" x2="100%" y2="50%" />
+      <!-- An eighth apart, inside the edges -->
+      <g class="c-easingEdit-dots">
+        <template v-for="x in 7">
+          <circle
+            v-for="y in 7"
+            :key="`${x}-${y}`"
+            :cx="`${x * 12.5}%`"
+            :cy="`${y * 12.5}%`"
+            r="0.75"
+          />
+        </template>
+      </g>
+      <!-- Linear, for reference -->
+      <line class="c-easingEdit-guide" x1="0" y1="100%" x2="100%" y2="0" />
       <g v-if="!isSteps">
         <line
-          v-if="$store.state.gradient.ease1.x > 0 || $store.state.gradient.ease1.y > 0"
-          :x2="$store.state.gradient.ease1.x"
-          :y2="1 - $store.state.gradient.ease1.y"
-          class="c-easingEdit-line"
+          :x2="`${ease1.x * 100}%`"
+          :y2="`${100 - ease1.y * 100}%`"
+          class="c-easingEdit-handleLine"
           x1="0"
-          y1="1"
+          y1="100%"
         />
         <line
-          v-if="$store.state.gradient.ease2.x < 1 || $store.state.gradient.ease2.y < 1"
-          :x2="$store.state.gradient.ease2.x"
-          :y2="1 - $store.state.gradient.ease2.y"
-          class="c-easingEdit-line"
-          x1="1"
+          :x2="`${ease2.x * 100}%`"
+          :y2="`${100 - ease2.y * 100}%`"
+          class="c-easingEdit-handleLine"
+          x1="100%"
           y1="0"
         />
       </g>
     </svg>
-    <div
-      v-if="!isSteps"
-      :style="`left: ${$store.state.gradient.ease1.x * 100}%; top: ${100 - $store.state.gradient.ease1.y * 100}%`"
-      class="u-knob"
-      @mousedown="down($event, 'ease1')"
-      @touchstart.prevent="down($event, 'ease1')"
-    />
-    <div
-      v-if="!isSteps"
-      :style="`left: ${$store.state.gradient.ease2.x * 100}%; top: ${100 - $store.state.gradient.ease2.y * 100}%`"
-      class="u-knob"
-      @mousedown="down($event, 'ease2')"
-      @touchstart.prevent="down($event, 'ease2')"
-    />
+    <!-- Above the curve, as on Sketch's canvas -->
+    <svg class="c-easingEdit-points u-position-cover">
+      <circle class="c-easingEdit-point" cx="0" cy="100%" r="3" />
+      <circle class="c-easingEdit-point" cx="100%" cy="0" r="3" />
+    </svg>
+    <!-- The control handles. Arrow keys move a focused one by 0.01, or
+         0.1 with Shift -->
+    <template v-if="!isSteps">
+      <div
+        v-for="handle in handles"
+        :key="handle.id"
+        :style="`left: ${handle.ease.x * 100}%; top: ${100 - handle.ease.y * 100}%`"
+        :class="{ 'is-pressed': $store.state.mouseElement === handle.id }"
+        :aria-label="handle.label"
+        :aria-valuetext="`x ${handle.ease.x}, y ${handle.ease.y}`"
+        :aria-valuenow="handle.ease.x"
+        class="c-easingEdit-handle"
+        role="slider"
+        tabindex="0"
+        aria-valuemin="0"
+        aria-valuemax="1"
+        @mousedown.left="down($event, handle.id)"
+        @touchstart.prevent="down($event, handle.id)"
+        @keydown.left.prevent="nudge(handle.id, -1, 0, $event)"
+        @keydown.right.prevent="nudge(handle.id, 1, 0, $event)"
+        @keydown.up.prevent="nudge(handle.id, 0, 1, $event)"
+        @keydown.down.prevent="nudge(handle.id, 0, -1, $event)"
+      >
+        <!-- An SVG diamond, so its outline renders evenly at any scale -->
+        <svg
+          class="c-easingEdit-diamond"
+          viewBox="0 0 20 20"
+          aria-hidden="true"
+        >
+          <circle
+            class="c-easingEdit-focus"
+            cx="10"
+            cy="10"
+            r="7.5"
+          />
+          <path d="M10 6.375 13.625 10 10 13.625 6.375 10Z" />
+        </svg>
+      </div>
+    </template>
   </div>
 </template>
 
@@ -99,45 +96,125 @@ import misc from './mixins/misc'
 
 export default {
   mixins: [mouse, misc],
+  computed: {
+    ease1() {
+      return this.$store.state.gradient.ease1
+    },
+    ease2() {
+      return this.$store.state.gradient.ease2
+    },
+    handles() {
+      return [
+        { id: 'ease1', ease: this.ease1, label: 'Start control handle' },
+        { id: 'ease2', ease: this.ease2, label: 'End control handle' },
+      ]
+    },
+  },
+  methods: {
+    // Moves a handle as a drag does, within the square
+    nudge(id, dx, dy, event) {
+      const step = event.shiftKey ? 0.1 : 0.01
+      const ease = this.$store.state.gradient[id]
+      const clamp = value =>
+        Math.min(1, Math.max(0, Math.round(value * 100) / 100))
+      this.$store.commit('mouseDown', id)
+      this.$store.commit({
+        type: 'updateXY',
+        x: clamp(ease.x + dx * step),
+        y: clamp(ease.y + dy * step),
+      })
+      this.$store.commit('mouseUp')
+    },
+  },
 }
 </script>
 
 <style>
-.c-easingEdit {
-  /* Placeholder */
-}
-
-.c-easingEdit-toggle {
-  margin-top: var(--spacer-xsmall);
-  margin-left: var(--spacer-xsmall);
-}
-
-.c-easingEdit-lines {
-  overflow: visible;
+/* The tile: the fields' color and corners */
+.c-easingEdit-grid {
   z-index: -1;
+  overflow: visible;
+  border-radius: 7px;
+  background: var(--color-field);
 }
 
-.c-easingEdit-line,
-.c-easingEdit-helpLine {
-  stroke-width: var(--stroke-medium);
-  stroke-linecap: round;
+.c-easingEdit-points {
+  overflow: visible;
+  pointer-events: none;
+}
+
+.c-easingEdit-middle {
+  stroke: var(--color-curve-grid);
+  stroke-width: 1;
+}
+
+.c-easingEdit-dots {
+  fill: var(--color-curve-dot);
+}
+
+.c-easingEdit-guide {
+  stroke: var(--color-curve-guide);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+/* Sketch's handle lines: 1 pt and gray */
+.c-easingEdit-handleLine {
+  stroke: var(--color-curve-handle-line);
+  stroke-width: 1;
+}
+
+/* The curve's ends, as Sketch's points: 7 pt, white in an accent ring */
+.c-easingEdit-point {
+  fill: #fff;
+  stroke: var(--color-accent);
+  stroke-width: 1.25;
+}
+
+/* A control handle, as Sketch's img-curve-adjustment-handle: an 8 pt
+   diamond, white in an accent outline, filled with the accent while you
+   drag it. Like Sketch's, it doesn't change on hover. The handle itself
+   is 20 pt, so it's easier to grab. */
+.c-easingEdit-handle {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  transform: translate(-50%, -50%);
+}
+
+.c-easingEdit-handle:focus {
+  outline: none;
+}
+
+.c-easingEdit-diamond {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  /* Leaves the handle itself as the drag's target */
+  pointer-events: none;
+}
+
+.c-easingEdit-diamond path {
+  fill: #fff;
+  stroke: var(--color-accent);
+  stroke-width: 1.25;
   stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
 }
 
-.c-easingEdit-line {
-  stroke: var(--color-themed-fg);
+.c-easingEdit-handle.is-pressed path {
+  fill: var(--color-accent);
+  stroke: #fff;
 }
 
-.c-easingEdit-helpLine {
-  stroke: var(--color-themed-fg-72);
+/* A ring around the handle while it has keyboard focus */
+.c-easingEdit-focus {
   fill: none;
+  stroke: none;
 }
 
-.c-easingEdit-thinLine {
-  fill: none;
-  stroke-width: var(--stroke-small);
-  stroke: var(--color-themed-fg-72);
-  vector-effect: non-scaling-stroke;
+.c-easingEdit-handle:focus-visible .c-easingEdit-focus {
+  stroke: var(--color-focus);
+  stroke-width: 2;
 }
 </style>
