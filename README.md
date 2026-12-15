@@ -4,7 +4,7 @@
 
 ## Install
 
-Get the [latest release](https://github.com/artlambi/sketch-easing-gradient/releases/latest) from this fork. NB: requires Sketch version >= 49.
+Get the [latest release](https://github.com/artlambi/sketch-easing-gradient/releases/latest) from this fork. Requires Sketch 100 or later, tested in 100.4, 2025.3.4 and 2026.4.2.
 
 ## Get started
 

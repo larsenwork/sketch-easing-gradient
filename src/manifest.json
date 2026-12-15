@@ -6,7 +6,7 @@
   "identifier": "com.larsenwork.sketch.easing-gradient",
   "author": "@larsenwork",
   "authorEmail": "andreas@larsenwork.com",
-  "compatibleVersion": 49,
+  "compatibleVersion": 100,
   "bundleVersion": 1,
   "commands": [
     {
