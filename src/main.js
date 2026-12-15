@@ -1,3 +1,6 @@
+import ObjCClass from 'cocoascript-class'
+// Not public API: package.json pins cocoascript-class to 0.1.2 for it
+import { CFunc } from 'cocoascript-class/lib/runtime'
 import BrowserWindow from 'sketch-module-web-view'
 import * as helpers from './lib/helpers'
 import { setInterpolation } from './lib/color-interpolation'
@@ -20,47 +23,143 @@ const options = {
   acceptsFirstMouse: true,
 }
 
-/* globals NSApp, NSEdgeInsetsMake, NSFullSizeContentViewWindowMask,
-   NSWindowTitleHidden, NSWindowCloseButton */
+/* globals __mocha__, NSApp, NSColor, NSDocument, NSEvent, NSPanel, NSView, NSWindowBelow, NSViewWidthSizable,
+   NSViewHeightSizable */
 
-// Replace the macOS title bar with the page's own Sketch-style one: the page
-// fills the whole window and the title and traffic lights are hidden. Done
-// here rather than with the library's frame: false, which adds a toolbar
-// that covers the top of the page.
-function useOwnTitleBar(browserWindow) {
-  const panel = browserWindow._panel // eslint-disable-line no-underscore-dangle
-  const webView = browserWindow._webview // eslint-disable-line no-underscore-dangle
-  panel.setStyleMask(panel.styleMask() | NSFullSizeContentViewWindowMask)
-  panel.setTitlebarAppearsTransparent(true)
-  panel.setTitleVisibility(NSWindowTitleHidden)
-  // Hide the whole (transparent) title bar, traffic lights included. Left in
-  // place, it would take the clicks meant for the page's close button.
-  // Only hide it if it is the title bar container: hiding any other view
-  // here, such as the window's frame on a macOS with another layout, would
-  // blank the whole window.
-  const closeButton = panel.standardWindowButton(NSWindowCloseButton)
-  const titleBar = closeButton && closeButton.superview().superview()
-  if (titleBar && String(titleBar.className()).includes('Titlebar')) {
-    titleBar.setHidden(true)
-  }
-  // The full-size title bar keeps the content height and drops the title
-  // bar's: restore the window's full size, then fit the page to it
-  browserWindow.setSize(options.width, options.height)
-  webView.setFrame(panel.contentView().bounds())
+// The window is a Sketch panel, built the way Sketch builds its own
+// (MSPanel and InspectorPanelBackgroundView): no title bar and a clear
+// background, the system shadow on, and the content clipped to 18 pt
+// continuous corners. macOS then draws the same shadow, and the page's own
+// header replaces the title bar. Like Sketch, ask for a utility window,
+// which without a title bar AppKit makes a plain borderless one.
+const NSWindowStyleMaskUtilityWindow = 1 << 4
+
+// A method written in JS returns an object, not a BOOL, which AppKit can
+// read as NO. Methods that must return YES borrow the implementation of
+// -[NSDocument isEntireFileLoaded], which Apple documents as returning YES.
+const classGetInstanceMethod = CFunc(
+  'class_getInstanceMethod',
+  [{ type: '#' }, { type: ':' }],
+  { type: '^{objc_method=}' }
+)
+const methodGetImplementation = CFunc(
+  'method_getImplementation',
+  [{ type: '^{objc_method=}' }],
+  { type: '^?' }
+)
+const classAddMethod = CFunc(
+  'class_addMethod',
+  [{ type: '#' }, { type: ':' }, { type: '^?' }, { type: '*' }],
+  { type: 'c' }
+)
+function returnYes(cls, selector) {
+  const yes = methodGetImplementation(
+    classGetInstanceMethod(NSDocument, 'isEntireFileLoaded')
+  )
+  classAddMethod(cls, selector, yes, 'c@:')
 }
 
-// Under a full-size title bar the page's scroll view insets the page by the
-// title bar's height, even with the title bar hidden: turn that off. Its
-// scroll view only exists once the page has loaded.
-function removeTitleBarInset(browserWindow) {
-  const scrollView = browserWindow._webview // eslint-disable-line no-underscore-dangle
-    .mainFrame()
-    .frameView()
-    .documentView()
-    .enclosingScrollView()
-  if (!scrollView) return
-  scrollView.setAutomaticallyAdjustsContentInsets(false)
-  scrollView.setContentInsets(NSEdgeInsetsMake(0, 0, 0, 0))
+// A window with no title bar can't become the key window (take keyboard
+// focus) unless its class says it can, as Sketch's MSPanel does
+let SketchPanel
+function sketchPanelClass() {
+  if (!SketchPanel) {
+    SketchPanel = ObjCClass({
+      classname: 'EasingGradientPanel',
+      superclass: NSPanel,
+    })
+    returnYes(SketchPanel, 'canBecomeKeyWindow')
+  }
+  return SketchPanel
+}
+
+// The panel's background, as Sketch's InspectorPanelBackgroundView paints
+// it: a layer in Sketch's panel color, set again when the appearance
+// changes. The page draws none, and where a clear window draws nothing,
+// clicks go through it to the window below.
+let PanelBackground
+function panelBackgroundClass() {
+  if (!PanelBackground) {
+    PanelBackground = ObjCClass({
+      classname: 'EasingGradientPanelBackground',
+      superclass: NSView,
+      updateLayer() {
+        // Sketch's own color for its inspector and panels: white, or #181818
+        // in dark mode
+        const color =
+          NSColor.colorNamed('clr-inspector-background') ||
+          NSColor.windowBackgroundColor()
+        this.layer().setBackgroundColor(color.CGColor())
+      },
+    })
+    returnYes(PanelBackground, 'wantsUpdateLayer')
+  }
+  return PanelBackground
+}
+
+// Close the editor on Cmd-W. Without a title bar's close button, the Close
+// menu item is disabled for the window. Sketch's panels handle the key
+// themselves, and a key monitor is how a plugin can.
+const NSEventMaskKeyDown = 1 << 10
+const NSEventModifierFlagCommand = 1 << 20
+// Shift, Control, Option and Command: not Caps Lock, which can be on
+const modifierKeys = (1 << 17) | (1 << 18) | (1 << 19) | (1 << 20)
+// The W key's key code. A layout that types no Latin letter there, such as
+// Russian, still closes on it, as macOS menus fall back to the US layout.
+const kVK_ANSI_W = 13 // eslint-disable-line camelcase
+function isW(event) {
+  // Lowercased: with Caps Lock on, the character is "W"
+  const key = String(event.charactersIgnoringModifiers()).toLowerCase()
+  if (/^[a-z]$/.test(key)) return key === 'w'
+  return event.keyCode() === kVK_ANSI_W
+}
+function closeOnCommandW(browserWindow) {
+  const panel = browserWindow._panel // eslint-disable-line no-underscore-dangle
+  const monitor = NSEvent.addLocalMonitorForEventsMatchingMask_handler(
+    NSEventMaskKeyDown,
+    // A block that takes the event and returns it, or nil to swallow it
+    __mocha__.createBlock_function('@24@?0@"NSEvent"8', event => {
+      const window = event.window()
+      const modifiers = event.modifierFlags() & modifierKeys
+      if (
+        window &&
+        window.isEqual(panel) &&
+        modifiers === NSEventModifierFlagCommand &&
+        isW(event)
+      ) {
+        browserWindow.destroy()
+        return null
+      }
+      return event
+    })
+  )
+  browserWindow.on('closed', () => NSEvent.removeMonitor(monitor))
+}
+
+function useSketchPanelWindow(browserWindow) {
+  const panel = browserWindow._panel // eslint-disable-line no-underscore-dangle
+  const webView = browserWindow._webview // eslint-disable-line no-underscore-dangle
+  panel.setStyleMask(NSWindowStyleMaskUtilityWindow)
+  panel.setOpaque(false)
+  panel.setBackgroundColor(NSColor.clearColor())
+  panel.setHasShadow(true)
+  // Dropping the title bar keeps the content size: set the window's size
+  browserWindow.setSize(options.width, options.height)
+
+  const content = panel.contentView()
+  content.setWantsLayer(true)
+  const background = panelBackgroundClass()
+    .alloc()
+    .initWithFrame(content.bounds())
+  background.setAutoresizingMask(NSViewWidthSizable | NSViewHeightSizable)
+  content.addSubview_positioned_relativeTo(background, NSWindowBelow, webView)
+  // kCACornerCurveContinuous, by value: the plugin bridge doesn't know it
+  content.layer().setCornerCurve('continuous')
+  content.layer().setCornerRadius(18)
+  content.layer().setMasksToBounds(true)
+  webView.setFrame(content.bounds())
+  // The shadow follows the window's shape: recompute it for the corners
+  panel.invalidateShadow()
 }
 
 export function onEaseGradient() {
@@ -76,9 +175,13 @@ export function onEaseGradient() {
     return
   }
 
-  const browserWindow = new BrowserWindow(options)
+  const browserWindow = new BrowserWindow({
+    ...options,
+    panelClass: sketchPanelClass(),
+  })
   const { webContents } = browserWindow
-  useOwnTitleBar(browserWindow)
+  useSketchPanelWindow(browserWindow)
+  closeOnCommandW(browserWindow)
 
   // Show the window when the page has loaded
   browserWindow.once('ready-to-show', () => {
@@ -89,7 +192,6 @@ export function onEaseGradient() {
   // the selection from then on
   let edited = () => {}
   webContents.once('did-finish-load', () => {
-    removeTitleBarInset(browserWindow)
     edited = followSelection(browserWindow, target => {
       webContents.executeJavaScript(
         target.id
@@ -130,7 +232,8 @@ export function onEaseGradient() {
     }
   })
   webContents.on('closeWindow', () => {
-    browserWindow.close()
+    // close() does nothing for a window without a title bar's close button
+    browserWindow.destroy()
   })
 
   // Handler to show message

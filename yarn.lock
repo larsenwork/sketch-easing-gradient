@@ -1657,7 +1657,7 @@ cliui@^4.0.0:
     strip-ansi "^4.0.0"
     wrap-ansi "^2.0.0"
 
-cocoascript-class@*, cocoascript-class@^0.1.2:
+cocoascript-class@*, cocoascript-class@0.1.2, cocoascript-class@^0.1.2:
   version "0.1.2"
   resolved "https://registry.yarnpkg.com/cocoascript-class/-/cocoascript-class-0.1.2.tgz#dab25f20389946d9986c1812b88ac3783eec42d3"
   integrity sha1-2rJfIDiZRtmYbBgSuIrDeD7sQtM=

@@ -1,3 +1,27 @@
+diff --git a/node_modules/sketch-module-web-view/lib/index.js b/node_modules/sketch-module-web-view/lib/index.js
+index 7503736..60fc80f 100644
+--- a/node_modules/sketch-module-web-view/lib/index.js
++++ b/node_modules/sketch-module-web-view/lib/index.js
+@@ -74,7 +74,8 @@ function BrowserWindow(options) {
+ 
+   // TODO: handle modal mode
+ 
+-  var panel = NSPanel.alloc().initWithContentRect_styleMask_backing_defer(
++  // options.panelClass: an NSPanel subclass to build the window from
++  var panel = (options.panelClass || NSPanel).alloc().initWithContentRect_styleMask_backing_defer(
+     cocoaBounds,
+     styleMask,
+     NSBackingStoreBuffered,
+@@ -233,7 +234,8 @@ function BrowserWindow(options) {
+ 
+   if (options.acceptsFirstMouse) {
+     browserWindow.on('focus', function(event) {
+-      if (event.type() === NSEventTypeLeftMouseDown) {
++      // There's no current event when the window is focused programmatically
++      if (event && event.type() === NSEventTypeLeftMouseDown) {
+         browserWindow.webContents.executeJavaScript(
+           dispatchFirstClick(webView, event)
+         )
 diff --git a/node_modules/sketch-module-web-view/lib/set-delegates.js b/node_modules/sketch-module-web-view/lib/set-delegates.js
 index 705ef7f..85ec680 100644
 --- a/node_modules/sketch-module-web-view/lib/set-delegates.js
