@@ -254,6 +254,21 @@ export function onEaseGradient() {
     followWindow = followDocumentWindow(browserWindow)
   })
 
+  // Tell the page when the panel is the active window, or stops being it
+  browserWindow.on('focus', () => {
+    if (browserWindow.isDestroyed()) return
+    webContents.executeJavaScript(
+      'window.setPanelActive && setPanelActive(true)'
+    )
+  })
+  browserWindow.on('blur', () => {
+    // Closing resigns key too: the page is going away then
+    if (browserWindow.isDestroyed()) return
+    webContents.executeJavaScript(
+      'window.setPanelActive && setPanelActive(false)'
+    )
+  })
+
   // Once the page has loaded, show the selected gradient layer and follow
   // the selection from then on
   let edited = () => {}

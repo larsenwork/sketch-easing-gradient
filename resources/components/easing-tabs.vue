@@ -178,6 +178,16 @@ export default {
   color: #fff;
 }
 
+/* While another window is active, the chosen tab turns grey, as in
+   Sketch's panels: the plugin sets .is-panelInactive on the page */
+.is-panelInactive .c-easingTabs-fill {
+  background: var(--color-segment-inactive);
+}
+
+.is-panelInactive .c-easingTabs-tab.is-selected {
+  color: var(--color-segment-inactive-icon);
+}
+
 /* Held down, a tab you haven't picked darkens, as in Sketch's Color
    panel; it's picked when you let go */
 .c-easingTabs-tab:not(.is-selected):active {

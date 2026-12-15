@@ -165,6 +165,15 @@ input.u-input:focus,
   box-shadow: inset 0 0 0 1.5px var(--color-accent);
 }
 
+/* In an inactive panel, a field being edited stays so, with a grey ring.
+   The page may drop :focus then, so the plugin marks the field. */
+.is-panelInactive input.u-input:focus,
+.is-panelInactive input.u-input.is-focusInactive,
+.is-panelInactive .u-input.is-editing {
+  background-color: var(--color-field-editing);
+  box-shadow: inset 0 0 0 1.5px var(--color-field-ring);
+}
+
 /* Icon buttons, like the ones beside Sketch's inspector headings */
 .u-input--inline {
   justify-content: center;

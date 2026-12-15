@@ -67,7 +67,7 @@
         inputmode="numeric"
         :aria-label="title"
         :value="value"
-        @change="type($event.target)"
+        @blur="commit"
         @keydown.enter="$event.target.blur()"
         @keydown.up.prevent="step(1, $event)"
         @keydown.down.prevent="step(-1, $event)"
@@ -87,12 +87,38 @@ export default {
     max: { type: Number, required: true },
   },
   data() {
-    return { hover: false, dragging: false }
+    return { hover: false, dragging: false, dropped: false }
+  },
+  // Back from another window, a number typed while the panel was inactive
+  // is set if the field didn't get its focus back, as a click elsewhere
+  // would
+  mounted() {
+    this.onActive = () => {
+      setTimeout(() => {
+        const { input } = this.$refs
+        if (input && document.activeElement !== input) this.type(input)
+      }, 50)
+    }
+    window.addEventListener('panelactive', this.onActive)
+  },
+  watch: {
+    // A number typed in an inactive panel is for the layer it was typed on:
+    // another layer selected meanwhile drops it
+    '$store.state.targetId'() {
+      const { input } = this.$refs
+      if (!input) return
+      input.value = this.value
+      if (document.activeElement === input) {
+        this.dropped = true
+        input.blur()
+      }
+    },
   },
   // Removed mid-drag, as Color Stops is when a layer with steps gets
   // selected: the drag ends, so its listeners and cursor don't stay
   beforeDestroy() {
     if (this.release) this.release()
+    window.removeEventListener('panelactive', this.onActive)
   },
   methods: {
     // Kept on the bar: a layer's name can hold any number of stops
@@ -134,6 +160,17 @@ export default {
       document.body.classList.add('is-scrubbing')
       window.addEventListener('mousemove', follow)
       window.addEventListener('mouseup', release)
+    },
+    // Leaving the field sets what was typed. Not when another window became
+    // active: as in Sketch, the field keeps it, and Return or a click
+    // elsewhere in the panel sets it.
+    commit() {
+      if (this.dropped) {
+        this.dropped = false
+        return
+      }
+      if (!document.hasFocus()) return
+      this.type(this.$refs.input)
     },
     type(input) {
       const value = parseFloat(input.value)

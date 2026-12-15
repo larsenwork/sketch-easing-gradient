@@ -105,6 +105,22 @@ export default {
       this.$store.state.empty = null
       whileMuted(() => this.loadParams(paramsAsString))
     }
+    // The plugin says when the panel stops or starts being the active
+    // window. As in Sketch's panels, every accent turns grey while it isn't,
+    // and a field being typed in stays so, marked for its grey ring. Back
+    // to active, the fields hear panelactive, to finish an edit that lost
+    // its focus meanwhile.
+    window.setPanelActive = active => {
+      document.documentElement.classList.toggle('is-panelInactive', !active)
+      document.querySelectorAll('.is-focusInactive').forEach(el => {
+        el.classList.remove('is-focusInactive')
+      })
+      const field = document.activeElement
+      if (!active && field && field.tagName === 'INPUT') {
+        field.classList.add('is-focusInactive')
+      }
+      if (active) window.dispatchEvent(new Event('panelactive'))
+    }
   },
   // The window is as tall as the panel: its height changes with the tab
   mounted() {
