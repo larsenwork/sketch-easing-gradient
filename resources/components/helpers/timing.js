@@ -19,7 +19,10 @@ export function easingText(state) {
   if (timingFunction === 'linear') {
     return { name: 'linear', numbers, css: 'linear' }
   }
-  if (keywords.includes(timingFunction) && !timingFunctionAdvanced) {
+  // Only the ease-in and ease-out presets have types: one left over from
+  // them doesn't apply to plain ease
+  const typed = timingFunction.includes('ease-') && timingFunctionAdvanced
+  if (keywords.includes(timingFunction) && !typed) {
     return { name: timingFunction, numbers, css: timingFunction }
   }
   return { name: 'cubic-bezier', numbers, css: `cubic-bezier(${numbers})` }

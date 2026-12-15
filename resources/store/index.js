@@ -76,7 +76,12 @@ function isCSSShorthand(state) {
     state.timingFunction == 'ease-in' ||
     state.timingFunction == 'ease-out'
   ) {
-    if (!state.timingFunctionAdvanced) {
+    // Only the ease-in and ease-out presets have types: one left over from
+    // them doesn't apply to plain ease
+    if (
+      !state.timingFunction.includes('ease-') ||
+      !state.timingFunctionAdvanced
+    ) {
       return true
     }
   }
@@ -218,10 +223,26 @@ function setTiming(state, timing) {
   setCurve(state, timing.params)
 }
 
+// After a drag: the preset whose curve the handles are on, as the layer
+// name rounds them, or Custom. Linear is left out: it has its own tab, and
+// landing on it would switch tabs in the middle of the drag.
 function updateTimingFunction(state) {
-  const xyxy = xyxyString(state)
-  // TODO: Add some array.find logic here...
-  state.timingFunction = easeMap[xyxy] ? easeMap[xyxy] : 'cubic-bezier'
+  const { ease1, ease2 } = state.gradient
+  const handles = [ease1.x, ease1.y, ease2.x, ease2.y].map(n => rounded(n))
+  const preset = Object.keys(easeMap).find(name => {
+    const { x1, y1, x2, y2 } = easeMap[name]
+    return (
+      name !== 'linear' &&
+      [x1, y1, x2, y2].every((n, i) => rounded(n) === handles[i])
+    )
+  })
+  if (preset) {
+    state.timingFunction = preset
+    // The plain preset, not one of its types
+    state.timingFunctionAdvanced = ''
+  } else {
+    state.timingFunction = 'cubic-bezier'
+  }
   updateLayerName(state)
 }
 
