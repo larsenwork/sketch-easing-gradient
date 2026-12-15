@@ -60,14 +60,14 @@ again later.
 
 ## More
 
-- **Download Demo File**, in the plugin's menu, downloads a Sketch file of
-  examples.
 - Larsen's [Easing Gradients](https://larsenwork.com/easing-gradients/) page
   explains the idea and has an editor for the web.
 - [postcss-easing-gradients](https://github.com/larsenwork/postcss-easing-gradients)
   does the same in CSS.
 - Report a problem or ask for something in
-  [Issues](https://github.com/artlambi/sketch-easing-gradient/issues).
+  [Issues](https://github.com/artlambi/sketch-easing-gradient/issues), or with
+  **Report an Issue** in the plugin's menu. **Documentation** in the same menu
+  opens this page.
 
 ## Development
 

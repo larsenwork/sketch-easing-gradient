@@ -361,20 +361,10 @@ export function onEaseGradient() {
   browserWindow.loadURL(require('../resources/index.html')) // eslint-disable-line global-require
 }
 
-export function onDemo() {
-  helpers.openUrl(
-    'https://github.com/artlambi/sketch-easing-gradient/blob/master/docs/easing-gradient-demo.sketch?raw=true'
-  )
+export function onDocs() {
+  helpers.openUrl('https://github.com/artlambi/sketch-easing-gradient#readme')
 }
 
-export function onGitHub() {
+export function onIssues() {
   helpers.openUrl('https://github.com/artlambi/sketch-easing-gradient/issues')
-}
-
-export function onLarsenwork() {
-  helpers.openUrl('https://larsenwork.com/easing-gradients')
-}
-
-export function onPostcss() {
-  helpers.openUrl('https://github.com/larsenwork/postcss-easing-gradients/')
 }
