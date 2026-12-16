@@ -14,6 +14,12 @@
   --color-icon: #757575;
   --color-focus: rgba(0, 122, 255, 0.5);
   --color-label-secondary: rgba(0, 0, 0, 0.5);
+  /* Sketch's empty states (its Prototyping panel, its Components view),
+     measured from Sketch 2026.4.2: the title and hint in one grey, the
+     icon lighter. The icon is drawn solid and faded as a whole, so its
+     overlapping strokes don't add up. */
+  --color-empty-text: rgba(0, 0, 0, 0.53);
+  --opacity-empty-icon: 0.29;
   /* Sketch's accent color (clr-accent-color in its asset catalog), and
      the slider fill, measured from its Corner Settings at about 10 % */
   --color-accent: color(display-p3 0.333 0.365 1);
@@ -69,6 +75,9 @@ input[type='range'] {
     --color-label-disabled: rgba(255, 255, 255, 0.4);
     --color-icon: #a3a3a3;
     --color-label-secondary: rgba(255, 255, 255, 0.5);
+    /* Matched against Sketch's Prototyping panel in dark mode */
+    --color-empty-text: rgba(255, 255, 255, 0.55);
+    --opacity-empty-icon: 0.28;
     /* The fill is not measured in dark mode yet */
     --color-slider-fill: color(display-p3 0.333 0.365 1 / 0.2);
     --color-field-editing: rgb(24, 24, 24);

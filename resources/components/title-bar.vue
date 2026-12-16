@@ -9,7 +9,11 @@
     <!-- Dimmed, the tabs take no clicks; the span around them does, so a
          press there doesn't drag the panel -->
     <span class="c-titleBar-tabs">
-      <easing-tabs :class="{ 'is-inactive': $store.state.empty }"/>
+      <!-- Inert too, so they can't be reached with the keyboard -->
+      <easing-tabs
+        :class="{ 'is-inactive': $store.state.empty }"
+        :inert="$store.state.empty ? '' : null"
+      />
     </span>
     <span
       class="c-titleBar-buttons"
