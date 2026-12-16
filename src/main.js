@@ -189,7 +189,7 @@ function keepOnWindow(panel, window) {
 // and moves with it, and a window opened in front, such as the document
 // browser, covers it. A floating panel would stay above every window.
 // Returns the check, which runs with the selection's, since the editor
-// follows the selected document.
+// follows the selected document: it takes that document.
 function followDocumentWindow(browserWindow) {
   const panel = browserWindow._panel // eslint-disable-line no-underscore-dangle
   // A closed panel leaves the window it sat on, which would keep it
@@ -197,13 +197,14 @@ function followDocumentWindow(browserWindow) {
     const parent = panel.parentWindow()
     if (parent) parent.removeChildWindow(panel)
   })
-  const check = () => {
+  const check = (document = dom.getSelectedDocument()) => {
     if (browserWindow.isDestroyed()) return
-    const document = dom.getSelectedDocument()
     const window = document && document.sketchObject.windowForSheet()
     if (!window) {
-      // The last document closed: the panel has nothing left to edit
-      if (dom.getDocuments().length === 0) browserWindow.close()
+      // The last document closed: the panel has nothing left to edit.
+      // Destroyed, since close() does nothing for a window without a title
+      // bar's close button: the panel would stay, and so would its poll.
+      if (dom.getDocuments().length === 0) browserWindow.destroy()
       return
     }
     const parent = panel.parentWindow()
@@ -275,7 +276,7 @@ export function onEaseGradient() {
   webContents.once('did-finish-load', () => {
     edited = followSelection(
       browserWindow,
-      () => followWindow(),
+      document => followWindow(document),
       target => {
         let script = `showEmpty(${JSON.stringify(target.reason)})`
         if (target.shape) {
@@ -290,23 +291,24 @@ export function onEaseGradient() {
     )
   })
 
-  // Edits from the page carry the id of the layer they were made for, so a
-  // late edit can't land on a layer selected since
-  webContents.on('updateName', (params, layerId) => {
+  // An edit from the page: the gradient's stops, with the settings the
+  // layer's name keeps, or null. One message, since the page waits for each
+  // and each costs a lookup of the layer: a drag sends one per mouse move.
+  // It carries the id of the layer it was made for, so a late edit can't
+  // land on a layer selected since.
+  webContents.on('updateLayer', (editAsJSON, layerId) => {
     const found = findLayer(layerId)
     if (!found) return
     const { layer, gradientFill } = found
-    layer.name = layerName(layer.name, params)
-    // Keep Sketch's color mixing setting in step with the color space
-    setInterpolation(gradientFill, params.split(';')[1])
-    edited(layerId)
-  })
-
-  webContents.on('updateGradient', (stopsAsJSON, layerId) => {
-    const found = findLayer(layerId)
-    if (!found) return
-    found.gradientFill.gradient.stops = JSON.parse(stopsAsJSON)
-    edited(layerId)
+    const { settings, stops } = JSON.parse(editAsJSON)
+    if (settings) {
+      const name = layerName(layer.name, settings)
+      if (name !== layer.name) layer.name = name
+      // Keep Sketch's color mixing setting in step with the color space
+      setInterpolation(gradientFill, settings.split(';')[1])
+    }
+    gradientFill.gradient.stops = stops
+    edited(layerId, found)
   })
 
   // The pickers: native menus, as in Sketch's own panels. The page hears

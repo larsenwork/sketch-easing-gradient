@@ -15,11 +15,12 @@
     "main": "easing-gradients.sketchplugin"
   },
   "scripts": {
-    "prebuild": "rm -rf easing-gradients.sketchplugin/Contents/Resources/_webpack_resources",
-    "build": "cross-env NODE_OPTIONS=--openssl-legacy-provider skpm-build",
+    "prebuild": "rm -rf easing-gradients.sketchplugin/Contents/Resources/_webpack_resources easing-gradients.sketchplugin/Contents/*/main.js.map",
+    "build": "cross-env NODE_ENV=production NODE_OPTIONS=--openssl-legacy-provider skpm-build",
+    "build:dev": "cross-env NODE_OPTIONS=--openssl-legacy-provider skpm-build",
     "watch": "cross-env NODE_OPTIONS=--openssl-legacy-provider skpm-build --watch",
     "start": "cross-env NODE_OPTIONS=--openssl-legacy-provider skpm-build --watch --run",
-    "postinstall": "patch-package && npm run build && skpm-link",
+    "postinstall": "patch-package && npm run build:dev && skpm-link",
     "lint": "eslint 'src/**/*.js' 'resources/**/*.js'"
   },
   "devDependencies": {

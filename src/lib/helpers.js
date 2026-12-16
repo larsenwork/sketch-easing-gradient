@@ -14,9 +14,7 @@ export function openUrl(url) {
 // What the copy menu needs to write the gradient as code: its kind, its
 // start and end (0 to 1 over the layer, y down), the layer's size, for
 // CSS's angle, and whether the document's colors are Display P3
-function gradientShape(layer, gradientFill) {
-  const { gradient } = gradientFill
-  const document = dom.getSelectedDocument()
+function gradientShape(layer, gradient, document) {
   return {
     type: gradient.gradientType,
     from: { x: gradient.from.x, y: gradient.from.y },
@@ -27,14 +25,27 @@ function gradientShape(layer, gradientFill) {
   }
 }
 
-export function getLayerParams(layer, gradientFill) {
+// A stop's color as the API's stops give it, #rrggbbaa
+function colorString(color) {
+  const hex = value => (256 | Math.round(255 * value)).toString(16).slice(1) // eslint-disable-line no-bitwise
+  return `#${hex(color.red())}${hex(color.green())}${hex(color.blue())}${hex(
+    color.alpha()
+  )}`
+}
+
+// The params the page loads a layer with. Runs four times a second while
+// the editor shows a layer, and after every edit, so it reads the end stops'
+// colors from Sketch's own gradient: the API's stops wraps every stop,
+// which takes most of the time.
+export function getLayerParams(layer, gradientFill, document) {
   const { settings } = splitLayerName(layer.name)
   const gradientParams = settings
     ? settings.split(';').map(item => item.trim())
     : []
-  const gradientStops = gradientFill.gradient.stops
-  const gradientStopFirst = gradientStops[0]
-  const gradientStopLast = gradientStops.pop()
+  const { gradient } = gradientFill
+  const gradientStops = gradient.sketchObject.stops()
+  const gradientStopFirst = colorString(gradientStops.firstObject().color())
+  const gradientStopLast = colorString(gradientStops.lastObject().color())
   let timing = 'linear'
   let colorSpace = 'lrgb'
   let colorStops = 15
@@ -57,12 +68,12 @@ export function getLayerParams(layer, gradientFill) {
   }
 
   const paramsAsString = JSON.stringify([
-    gradientStopFirst.color,
+    gradientStopFirst,
     timing,
-    gradientStopLast.color,
+    gradientStopLast,
     colorSpace,
     colorStops,
-    gradientShape(layer, gradientFill),
+    gradientShape(layer, gradient, document),
   ])
 
   return paramsAsString

@@ -99,7 +99,8 @@ function polyLineString(coordinates) {
   return coordinates.map(obj => `${obj.x},${1 - obj.y}`).join(' ')
 }
 
-function updateColorStops(state) {
+// Sends the layer its stops, with the settings its name keeps
+function updateColorStops(state, settings) {
   let timingString = ''
   if (isCSSShorthand(state)) {
     timingString = state.timingFunction
@@ -139,39 +140,36 @@ function updateColorStops(state) {
     position: obj.position,
     color: chroma(obj.color).hex('rgba'),
   }))
-  send(state, 'updateGradient', JSON.stringify(sketchArray))
+  // One message for both: the plugin handles each before the page goes on,
+  // and each costs it a lookup of the layer
+  send(state, 'updateLayer', JSON.stringify({ settings, stops: sketchArray }))
 }
 
-function updateLayerName(state) {
+// The settings the layer's name keeps, as easing;color space;stops
+function nameSettings(state) {
   if (
     state.timingFunction.includes('cubic-bezier') ||
     (state.timingFunction.includes('ease-') && state.timingFunctionAdvanced)
   ) {
     const bezierFunc = `cubic-bezier(${xyxyString(state)})`
-    send(
-      state,
-      'updateName',
-      `${bezierFunc};${state.colorSpace};${state.colorStops}`
-    )
-  } else if (
+    return `${bezierFunc};${state.colorSpace};${state.colorStops}`
+  }
+  if (
     state.timingFunction.includes('ease') ||
     state.timingFunction.includes('linear')
   ) {
-    send(
-      state,
-      'updateName',
-      `${state.timingFunction};${state.colorSpace};${state.colorStops}`
-    )
-  } else if (state.timingFunction.includes('steps')) {
-    send(
-      state,
-      'updateName',
-      `${state.timingFunction}(${state.gradient.steps.number}, ${
-        state.gradient.steps.skip
-      });${state.colorSpace}`
-    )
+    return `${state.timingFunction};${state.colorSpace};${state.colorStops}`
   }
-  updateColorStops(state)
+  if (state.timingFunction.includes('steps')) {
+    return `${state.timingFunction}(${state.gradient.steps.number}, ${
+      state.gradient.steps.skip
+    });${state.colorSpace}`
+  }
+  return null
+}
+
+function updateLayerName(state) {
+  updateColorStops(state, nameSettings(state))
 }
 
 // The editor's tabs: a straight line, a curve, or steps
