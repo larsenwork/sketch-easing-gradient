@@ -131,6 +131,10 @@ export default {
   width: calc(100% / 3);
   border-radius: 8px;
   background: var(--color-accent);
+  /* As in Sketch, a soft shadow in the accent color, 1 pt down with a
+     3.5 pt blur: it spills past the track, above a little and below more.
+     In dark mode it reads as a glow. */
+  box-shadow: 0 1px 3.5px var(--color-segment-shadow);
 }
 
 /* Fast at first and settling in, as Sketch's own segmented controls
@@ -180,9 +184,11 @@ export default {
 }
 
 /* While another window is active, the chosen tab turns grey, as in
-   Sketch's panels: the plugin sets .is-panelInactive on the page */
+   Sketch's panels: the plugin sets .is-panelInactive on the page. Its
+   shadow goes, as Sketch's does, in light and dark mode. */
 .is-panelInactive .c-easingTabs-fill {
   background: var(--color-segment-inactive);
+  box-shadow: none;
 }
 
 .is-panelInactive .c-easingTabs-tab.is-selected {

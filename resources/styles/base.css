@@ -23,6 +23,10 @@
   /* Sketch's accent color (clr-accent-color in its asset catalog), and
      the slider fill, measured from its Corner Settings at about 10 % */
   --color-accent: color(display-p3 0.333 0.365 1);
+  /* The chosen segment's soft shadow, in the accent color: measured from
+     the Linear / Radial control in Sketch 2026.4's Fade popover, the
+     same in light and dark mode. Taken from the accent, so it follows it. */
+  --color-segment-shadow: color-mix(in display-p3, var(--color-accent) 32%, transparent);
   --color-slider-fill: color(display-p3 0.333 0.365 1 / 0.1);
   /* A text field being edited: the inspector's own background
      (clr-inspector-background), inside a ring in the accent color */
