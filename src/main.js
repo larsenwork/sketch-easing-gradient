@@ -250,9 +250,14 @@ export function onEaseGradient() {
 
   // Show the window when the page has loaded, on its document's window
   let followWindow = () => {}
+  let dragging = false
   browserWindow.once('ready-to-show', () => {
     browserWindow.show()
-    followWindow = followDocumentWindow(browserWindow)
+    const check = followDocumentWindow(browserWindow)
+    // Not while the panel is dragged: it's off its document's window then
+    followWindow = document => {
+      if (!dragging) check(document)
+    }
   })
 
   // Tell the page when the panel is the active window, or stops being it
@@ -344,11 +349,32 @@ export function onEaseGradient() {
     }
   })
 
+  // Dragged, the panel leaves its document's window until the button is up.
+  // macOS moves a child window late, every other mouse move, and now and
+  // then back where it was, so it jitters, as Sketch's own panels do. On its
+  // own, it follows the pointer.
   webContents.on('dragWindow', () => {
     const event = NSApp.currentEvent()
-    if (event) {
-      browserWindow._panel.performWindowDragWithEvent(event) // eslint-disable-line no-underscore-dangle
+    if (!event) return
+    const panel = browserWindow._panel // eslint-disable-line no-underscore-dangle
+    const parent = panel.parentWindow()
+    if (parent) parent.removeChildWindow(panel)
+    dragging = true
+    // The window server moves the window: this returns at once
+    panel.performWindowDragWithEvent(event)
+    const reattach = () => {
+      if (browserWindow.isDestroyed()) return
+      if (NSEvent.pressedMouseButtons() & 1) {
+        setTimeout(reattach, 50)
+        return
+      }
+      dragging = false
+      // Where it was dropped, even off the window, as before
+      if (parent && parent.isVisible() && !panel.parentWindow()) {
+        parent.addChildWindow_ordered(panel, NSWindowAbove)
+      }
     }
+    reattach()
   })
   webContents.on('closeWindow', () => {
     // close() does nothing for a window without a title bar's close button
