@@ -13,7 +13,8 @@ export function openUrl(url) {
 
 // What the copy menu needs to write the gradient as code: its kind, its
 // start and end (0 to 1 over the layer, y down), the layer's size, for
-// CSS's angle, and whether the document's colors are Display P3
+// CSS's angle, a radial gradient's ellipse (aspectRatio, 0 for a circle),
+// and whether the document's colors are Display P3
 function gradientShape(layer, gradient, document) {
   return {
     type: gradient.gradientType,
@@ -21,6 +22,7 @@ function gradientShape(layer, gradient, document) {
     to: { x: gradient.to.x, y: gradient.to.y },
     width: layer.frame.width,
     height: layer.frame.height,
+    aspectRatio: gradient.aspectRatio || 0,
     p3: !!document && document.colorSpace === dom.Document.ColorSpace.P3,
   }
 }
