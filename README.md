@@ -30,6 +30,13 @@ Requires Sketch 100 or later. Tested in Sketch 100.4, 2025.3.4 and 2026.4.2.
    ⌘⌥G. The panel opens, with or without a selection.
 3. Pick how the colors mix, and the layer updates as you go.
 
+With nothing to edit, the panel says why, and what to select:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/empty-dark.png">
+  <img alt="The Easing Gradient panel with nothing selected, saying No Gradient Selected" src="docs/readme/empty-light.png">
+</picture>
+
 The panel follows your selection: select another gradient layer and it edits
 that one. It stays with its document's window, and hides when you leave the
 canvas.
