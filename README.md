@@ -43,6 +43,10 @@ The panel follows your selection: select another layer and it edits that
 one. It stays with its document's window, and hides when you leave the
 canvas.
 
+The plugin eases one gradient fill per layer. A layer with several gets only
+one of them eased, and the others stay as they are. To ease more than one,
+give each gradient its own shape and stack the shapes.
+
 ### In the panel
 
 - **Gradient, Fade and Layer Blur.** The tabs in the header pick what you
