@@ -1,7 +1,7 @@
 {
   "name": "sketch-easing-gradients",
   "version": "0.11.1",
-  "description": "Supercharge your gradients in Sketch with no-linear color mix and custom color spaces",
+  "description": "Eased gradients, Fades and progressive Layer Blurs · Originally by @larsenwork",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/artlambi/sketch-easing-gradient.git"
@@ -21,6 +21,7 @@
     "watch": "cross-env NODE_OPTIONS=--openssl-legacy-provider skpm-build --watch",
     "start": "cross-env NODE_OPTIONS=--openssl-legacy-provider skpm-build --watch --run",
     "postinstall": "patch-package && npm run build:dev && skpm-link",
+    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON 'test/*.test.mjs'",
     "lint": "eslint 'src/**/*.js' 'resources/**/*.js'"
   },
   "devDependencies": {
@@ -70,6 +71,6 @@
     "js-yaml": "^3.13.1",
     "lodash": "^4.17.11"
   },
-  "author": "larsenwork <andreas@larsenwork.com>",
+  "author": "artlambi",
   "license": "MIT"
 }

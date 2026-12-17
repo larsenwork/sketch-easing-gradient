@@ -1,7 +1,8 @@
 <template>
   <!-- Linear, Curve and Steps, as a segmented control of icons like the
        one at the top of Sketch's Color panel: the segments on the fields'
-       color, the chosen one filled with the accent color. Switching
+       color, the chosen one filled with the accent color. It sits under
+       the section title, as wide as the panel's rows. Switching
        changes only the section title's words and what's under the curve:
        the curve stays put. As in Sketch, the fill slides to the tab you
        pick. -->
@@ -110,8 +111,8 @@ export default {
 
 <style>
 /* As the Solid, Gradient and Image tabs in the header of Sketch's Color
-   panel: a 24 pt track of 45 pt segments, the chosen one filled to its
-   edges */
+   panel: a 24 pt track, the chosen segment filled to its edges. On its
+   own it is 135 pt wide; the editor's rows stretch it to their width. */
 .c-easingTabs {
   position: relative;
   display: grid;

@@ -5,15 +5,10 @@
   >
     <!-- No title: as in Sketch's Color panel, the tabs sit in the header.
          There they're centered; here they're on the left, leaving the
-         right for Copy and Close. -->
-    <!-- Dimmed, the tabs take no clicks; the span around them does, so a
-         press there doesn't drag the panel -->
+         right for Copy and Close. They stay clickable, and undimmed, with
+         no layer: the panel below says there's nothing to edit. -->
     <span class="c-titleBar-tabs">
-      <!-- Inert too, so they can't be reached with the keyboard -->
-      <easing-tabs
-        :class="{ 'is-inactive': $store.state.empty }"
-        :inert="$store.state.empty ? '' : null"
-      />
+      <ramp-tabs />
     </span>
     <span
       class="c-titleBar-buttons"
@@ -28,7 +23,7 @@
         class="c-titleBar-button"
         title="Copy as Code"
         aria-haspopup="menu"
-        :disabled="!$store.state.targetId"
+        :disabled="!$store.state.targetId || $store.state.ramp === 'blur' || !!$store.getters.missing"
         @click="copy"
       >
         <svg
@@ -96,10 +91,10 @@
 import pluginCall from 'sketch-module-web-view/client'
 import { flushDeferred } from '../store'
 import { copyMenu } from './helpers/code'
-import easingTabs from './easing-tabs.vue'
+import rampTabs from './ramp-tabs.vue'
 
 export default {
-  components: { easingTabs },
+  components: { rampTabs },
   methods: {
     drag() {
       pluginCall('dragWindow')

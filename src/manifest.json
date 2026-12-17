@@ -1,11 +1,11 @@
 {
   "name": "Easing Gradient",
   "description":
-    "Supercharge your gradients in Sketch with no-linear color mix and custom color spaces",
+    "Eased gradients, Fades and progressive Layer Blurs · Originally by @larsenwork",
   "icon": "icons/sketch.png",
   "identifier": "com.larsenwork.sketch.easing-gradient",
-  "author": "@larsenwork",
-  "authorEmail": "andreas@larsenwork.com",
+  "author": "@artlambi",
+  "homepage": "https://github.com/artlambi/sketch-easing-gradient",
   "compatibleVersion": 100,
   "bundleVersion": 1,
   "commands": [
@@ -14,7 +14,7 @@
       "shortcut": "command alt g",
       "identifier": "easing-gradient",
       "description":
-        "Create, edit and generate CSS. Opens with or without a selection, and edits the gradient layer you select.",
+        "Ease a layer's gradient, Fade or Layer Blur, and copy it as code. Opens with or without a selection, and edits the layer you select.",
       "icon": "icons/runner.png",
       "name": "Edit Easing Gradient",
       "handler": "onEaseGradient"

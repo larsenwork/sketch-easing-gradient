@@ -45,7 +45,8 @@ want it to read like Sketch's own panels.
   the Inspector's fill type button), redrawn in SVG at its 17 pt geometry and
   scaled to 40 pt: a 1 pt ring around five stripes fading from full to 20 %.
   Drawn in the label color and faded as a whole to `--opacity-empty-icon`.
-  14 pt above the title.
+  14 pt above the title. (With the Fade and Layer Blur tabs, the icon is
+  the one of the tab you're on, the header's own, scaled to 40 pt.)
 - **Colors**: measured from Sketch: text rgba(0,0,0,.53) light and
   rgba(255,255,255,.55) dark; icon 0.29 light and 0.28 dark.
 - **Unchanged**: the tabs and the "Curve" title stay faded, Copy stays

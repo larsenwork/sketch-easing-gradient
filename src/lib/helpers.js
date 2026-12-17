@@ -3,7 +3,6 @@ import {
   getInterpolation,
   interpolationFor,
 } from './color-interpolation'
-import { splitLayerName } from './layer-name'
 
 const dom = require('sketch/dom') // eslint-disable-line import/no-unresolved
 
@@ -35,50 +34,59 @@ function colorString(color) {
   )}`
 }
 
-// The params the page loads a layer with. Runs four times a second while
-// the editor shows a layer, and after every edit, so it reads the end stops'
-// colors from Sketch's own gradient: the API's stops wraps every stop,
-// which takes most of the time.
-export function getLayerParams(layer, gradientFill, document) {
-  const { settings } = splitLayerName(layer.name)
-  const gradientParams = settings
-    ? settings.split(';').map(item => item.trim())
-    : []
-  const { gradient } = gradientFill
-  const gradientStops = gradient.sketchObject.stops()
-  const gradientStopFirst = colorString(gradientStops.firstObject().color())
-  const gradientStopLast = colorString(gradientStops.lastObject().color())
+// The params the page loads one of a layer's ramps with. Runs four times a
+// second while the editor shows a layer, and after every edit, so it reads
+// the end stops' colors from Sketch's own gradient: the API's stops wraps
+// every stop, which takes most of the time. settings is that ramp's group of
+// the layer's name, or null. A gradient's is easing;color space;stops, and
+// the others' easing;stops. fill is the gradient fill, for the gradient only.
+// With no settings the plugin hasn't eased the ramp: the params say so, and
+// give the layer's own stops, so the panel shows what the layer has.
+export function rampParams(layer, ramp, gradient, settings, document, fill) {
+  const items = settings ? settings.split(';').map(item => item.trim()) : []
+  const stops = gradient.sketchObject.stops()
+  const uneased = items.length === 0
+  const stopFirst = colorString(stops.firstObject().color())
+  const stopLast = colorString(stops.lastObject().color())
   let timing = 'linear'
-  let colorSpace = 'lrgb'
-  let colorStops = 15
+  let colorSpace = ramp === 'gradient' ? 'lrgb' : 'rgb'
+  let colorStops = uneased ? Number(stops.count()) : 15
 
-  if (gradientParams.length === 3) {
-    ;[timing, colorSpace, colorStops] = gradientParams
-  } else if (gradientParams.length === 2) {
-    ;[timing, colorSpace] = gradientParams
+  if (ramp === 'gradient') {
+    if (items.length === 3) {
+      ;[timing, colorSpace, colorStops] = items
+    } else if (items.length === 2) {
+      ;[timing, colorSpace] = items
+    }
+  } else if (items.length === 2) {
+    ;[timing, colorStops] = items
+  } else if (items.length === 1) {
+    ;[timing] = items
   }
 
   // Sketch's own color mixing setting wins when the two disagree: it's what
   // the Fill panel shows, and you may have changed it since the plugin last
   // ran. Classic only overrides oklab and oklch, which it can't stand for.
-  const interpolation = getInterpolation(gradientFill)
-  if (
-    interpolation !== undefined &&
-    interpolation !== interpolationFor(colorSpace)
-  ) {
-    colorSpace = colorSpaceFor(interpolation) || 'rgb'
+  // Only a gradient fill has the setting.
+  if (fill) {
+    const interpolation = getInterpolation(fill)
+    if (
+      interpolation !== undefined &&
+      interpolation !== interpolationFor(colorSpace)
+    ) {
+      colorSpace = colorSpaceFor(interpolation) || 'rgb'
+    }
   }
 
-  const paramsAsString = JSON.stringify([
-    gradientStopFirst,
+  return JSON.stringify([
+    stopFirst,
     timing,
-    gradientStopLast,
+    stopLast,
     colorSpace,
     colorStops,
     gradientShape(layer, gradient, document),
+    uneased,
   ])
-
-  return paramsAsString
 }
 
 export function getGradientFillMaybe(layer) {

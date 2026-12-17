@@ -6,45 +6,32 @@
     class="c-emptyState u-position-cover"
     role="status"
   >
-    <!-- Sketch's linear gradient icon (its Inspector's fill type button),
-         redrawn at its own 17 pt geometry and scaled to 40 pt: a ring
-         around stripes that fade from full to a fifth -->
-    <svg
+    <!-- The icon of the tab you're on: Sketch's own, as in the header,
+         scaled from 17 pt to 40 pt -->
+    <span
       class="c-emptyState-icon"
-      width="40"
-      height="40"
-      viewBox="0 0 17 17"
       aria-hidden="true"
-    >
-      <defs>
-        <clipPath id="c-emptyState-icon-inside">
-          <circle cx="8.5" cy="8.5" r="5.5" />
-        </clipPath>
-      </defs>
-      <circle
-        class="c-emptyState-icon-ring"
-        cx="8.5"
-        cy="8.5"
-        r="6"
-      />
-      <g clip-path="url(#c-emptyState-icon-inside)">
-        <rect x="2" y="4" width="13" height="1" />
-        <rect x="2" y="6" width="13" height="1" opacity="0.8" />
-        <rect x="2" y="8" width="13" height="1" opacity="0.6" />
-        <rect x="2" y="10" width="13" height="1" opacity="0.4" />
-        <rect x="2" y="12" width="13" height="1" opacity="0.2" />
-      </g>
-    </svg>
+      v-html="icon"
+    />
     <div class="c-emptyState-title">{{ title }}</div>
     <div class="c-emptyState-hint">{{ hint }}</div>
   </div>
 </template>
 
 <script>
+import icons from './helpers/ramp-icons'
+
 export default {
   props: {
     title: { type: String, required: true },
     hint: { type: String, required: true },
+    // gradient, fade or blur
+    ramp: { type: String, required: true },
+  },
+  computed: {
+    icon() {
+      return icons[this.ramp] || icons.gradient
+    },
   },
 }
 </script>
@@ -61,15 +48,15 @@ export default {
 }
 
 .c-emptyState-icon {
+  display: flex;
   margin-bottom: 14px;
-  fill: var(--color-label);
+  color: var(--color-label);
   opacity: var(--opacity-empty-icon);
 }
 
-.c-emptyState-icon-ring {
-  fill: none;
-  stroke: var(--color-label);
-  stroke-width: 1;
+.c-emptyState-icon svg {
+  width: 40px;
+  height: 40px;
 }
 
 /* Sketch's empty-state type: a 13 pt semibold title over a 12 pt hint */

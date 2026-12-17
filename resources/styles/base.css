@@ -46,6 +46,9 @@
   /* A big soft glow inside the tile, in dark mode only: a dark shade on a
      light tile reads as a hollow, not a glow */
   --color-curve-glow: transparent;
+  /* The Fade's preview: a checkerboard under it */
+  --color-check-a: #fff;
+  --color-check-b: #d9d9d9;
   --knobSize: var(--spacer-small);
   --trackStroke: var(--stroke-large);
 }
@@ -94,6 +97,8 @@ input[type='range'] {
     /* clr-border-strong's dark value */
     --color-curve-border: rgba(255, 255, 255, 0.1);
     --color-curve-glow: rgba(255, 255, 255, 0.07);
+    --color-check-a: #6b6b6b;
+    --color-check-b: #555;
   }
 }
 
